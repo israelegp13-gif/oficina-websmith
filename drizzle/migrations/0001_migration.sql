@@ -1,0 +1,2 @@
+create policy "members read media files" on storage.objects for select to authenticated
+  using (bucket_id = 'workshop-media' and (storage.foldername(name))[1] in (select public.user_workshop_ids()::text));
