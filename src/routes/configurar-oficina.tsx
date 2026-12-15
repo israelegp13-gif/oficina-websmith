@@ -108,6 +108,7 @@ function WorkshopOnboarding() {
     category: "",
     price_note: "",
   });
+  const [editingServiceId, setEditingServiceId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -180,15 +181,6 @@ function WorkshopOnboarding() {
     }
   }
 
-  async function onNext(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (step < 4) {
-      const saved = await persist(step + 1);
-      if (!saved) return;
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  }
-
   async function onAddService(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
@@ -198,18 +190,30 @@ function WorkshopOnboarding() {
         data: {
           action: "save",
           ...serviceDraft,
+          ...(editingServiceId ? { id: editingServiceId } : {}),
           active: true,
         },
       });
       const refreshed = await loadSetup();
       setServices(refreshed.services as Service[]);
       setServiceDraft({ name: "", description: "", category: "", price_note: "" });
-      setNotice("Serviço cadastrado.");
+      setEditingServiceId(null);
+      setNotice(editingServiceId ? "Serviço atualizado." : "Serviço cadastrado.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível cadastrar o serviço.");
     } finally {
       setSaving(false);
     }
+  }
+
+  function onEditService(service: Service) {
+    setEditingServiceId(service.id);
+    setServiceDraft({
+      name: service.name,
+      description: service.description ?? "",
+      category: service.category ?? "",
+      price_note: service.price_note ?? "",
+    });
   }
 
   async function onRemoveService(id: string) {
@@ -372,19 +376,25 @@ function WorkshopOnboarding() {
                           {service.category && <p className="mt-0.5 text-xs text-[#64748B]">{service.category}</p>}
                           {service.description && <p className="mt-1 text-xs text-[#64748B]">{service.description}</p>}
                         </div>
-                        <Button type="button" variant="ghost" size="icon" aria-label={`Remover ${service.name}`} disabled={saving} onClick={() => void onRemoveService(service.id)}><Trash2 className="h-4 w-4" /></Button>
+                        <div className="flex shrink-0 items-center gap-1">
+                          <Button type="button" variant="ghost" size="sm" disabled={saving} onClick={() => onEditService(service)}>Editar</Button>
+                          <Button type="button" variant="ghost" size="icon" aria-label={`Remover ${service.name}`} disabled={saving} onClick={() => void onRemoveService(service.id)}><Trash2 className="h-4 w-4" /></Button>
+                        </div>
                       </div>
                     ))}
                   </div>
                 </div>
                 <div className="rounded-lg bg-[#F3F5F7] p-4">
-                  <h3 className="text-sm font-semibold">Adicionar serviço</h3>
+                  <h3 className="text-sm font-semibold">{editingServiceId ? "Editar serviço" : "Adicionar serviço"}</h3>
                   <form onSubmit={onAddService} className="mt-4 space-y-3">
                     <label className={labelClass}>Nome do serviço<Input required maxLength={100} value={serviceDraft.name} onChange={(e) => setServiceDraft((s) => ({ ...s, name: e.target.value }))} placeholder="Ex.: Troca de óleo" className={fieldClass} /></label>
                     <label className={labelClass}>Categoria<Input maxLength={60} value={serviceDraft.category} onChange={(e) => setServiceDraft((s) => ({ ...s, category: e.target.value }))} placeholder="Ex.: Manutenção preventiva" className={fieldClass} /></label>
                     <label className={labelClass}>Descrição<Textarea rows={2} maxLength={500} value={serviceDraft.description} onChange={(e) => setServiceDraft((s) => ({ ...s, description: e.target.value }))} className="mt-1.5 w-full rounded-lg border border-input bg-white px-3 py-2 text-sm" /></label>
                     <label className={labelClass}>Observação de preço (opcional)<Input maxLength={60} value={serviceDraft.price_note} onChange={(e) => setServiceDraft((s) => ({ ...s, price_note: e.target.value }))} placeholder="Ex.: Consulte orçamento" className={fieldClass} /></label>
-                    <Button type="submit" disabled={saving || !serviceDraft.name.trim()} className="w-full bg-[#111820] text-white hover:bg-[#1B2632]"><Plus className="h-4 w-4" /> Adicionar serviço</Button>
+                    <div className="flex gap-2">
+                      <Button type="submit" disabled={saving || !serviceDraft.name.trim()} className="flex-1 bg-[#111820] text-white hover:bg-[#1B2632]"><Plus className="h-4 w-4" /> {editingServiceId ? "Salvar alterações" : "Adicionar serviço"}</Button>
+                      {editingServiceId && <Button type="button" variant="outline" disabled={saving} onClick={() => { setEditingServiceId(null); setServiceDraft({ name: "", description: "", category: "", price_note: "" }); }}>Cancelar</Button>}
+                    </div>
                   </form>
                 </div>
               </div>
@@ -436,7 +446,7 @@ function WorkshopOnboarding() {
               <Button type="button" disabled={saving || services.filter((service) => service.active).length === 0} onClick={() => void onFinish()} className="bg-[#FF6B35] text-white hover:bg-[#E65322]">{saving ? "Concluindo..." : "Concluir configuração"} <Check className="h-4 w-4" /></Button>
             )}
           </div>
-        </form>
+        </div>
       </section>
     </main>
   );
