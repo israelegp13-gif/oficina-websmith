@@ -41,6 +41,10 @@
 - Testes locais/build não podem ser declarados sem executar no ambiente de código.
 - Não integrar esta branch à `main` nem alterar o PR #1.
 
+## CI e PRs empilhados
+
+O workflow de CI também reconhece PRs destinados à branch-base do PR #1, permitindo validar esta entrega empilhada sem incluir o escopo do PR #1 no diff. A verificação completa continua obrigatória antes de promover o PR.
+
 ## Critérios de aceite
 
 - Visitante consegue abrir cadastro, login e recuperação de senha.
