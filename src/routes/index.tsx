@@ -172,13 +172,13 @@ function Header() {
 
         <div className="hidden items-center gap-5 md:flex">
           <a
-            href="#planos"
+            href="/entrar"
             className="rounded-sm text-[13px] font-medium text-primary-foreground/80 transition-colors hover:text-primary-foreground"
           >
             Entrar
           </a>
           <a
-            href="#planos"
+            href="/cadastro"
             className="inline-flex h-9 items-center rounded-[8px] bg-ora px-4 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-ora-dark"
           >
             Criar meu site
@@ -215,14 +215,14 @@ function Header() {
               </a>
             ))}
             <a
-              href="#planos"
+              href="/entrar"
               className="rounded-[8px] py-3 text-[15px] font-medium text-primary-foreground"
               onClick={() => setMenuOpen(false)}
             >
               Entrar
             </a>
             <a
-              href="#planos"
+              href="/cadastro"
               className={`${primaryAction} mt-2`}
               onClick={() => setMenuOpen(false)}
             >
@@ -330,7 +330,7 @@ function Index() {
                 estrutura e facilite o contato de novos clientes pelo WhatsApp.
               </p>
               <div className="mt-9 flex flex-col gap-3 min-[420px]:flex-row">
-                <a href="#planos" className={primaryAction}>
+                <a href="/cadastro" className={primaryAction}>
                   Criar meu site
                 </a>
                 <a
@@ -470,7 +470,7 @@ function Index() {
           <h2 className="text-balance text-[26px] font-bold tracking-[-0.01em] text-primary-foreground sm:text-[30px]">
             Sua oficina merece estar na internet.
           </h2>
-          <a href="#planos" className={`${primaryAction} shrink-0 px-7 text-[15px]`}>
+          <a href="/cadastro" className={`${primaryAction} shrink-0 px-7 text-[15px]`}>
             Criar meu site
           </a>
         </div>
