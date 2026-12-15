@@ -1,4 +1,4 @@
-# AUTOSITES — Visão e Requisitos do Produto
+# WebSmith — Visão e Requisitos do Produto
 **Versão 1.0 | Escopo inicial**
 
 ## Visão
@@ -15,7 +15,7 @@ Muitas oficinas dependem de indicações e redes sociais, não possuem site orga
 1. Permitir cadastro e criação de oficina.
 2. Guiar configuração das informações essenciais.
 3. Oferecer três templates: Essencial, Profissional e Premium.
-4. Gerar site público responsivo com subdomínio AUTOSITES.
+4. Gerar site público responsivo com subdomínio WebSmith.
 5. Facilitar contato via WhatsApp e formulários.
 6. Oferecer gestão e métricas progressivamente.
 
@@ -25,7 +25,7 @@ Marketplace, ERP, estoque, emissão fiscal, aplicativo nativo, editor livre de p
 ## Personas
 **Proprietário:** quer apresentar o negócio profissionalmente, mas não sabe programar.  
 **Cliente:** quer verificar serviços, localização, horário e entrar em contato.  
-**Administrador AUTOSITES:** gerencia contas, planos, templates, suporte, domínios e operação.
+**Administrador WebSmith:** gerencia contas, planos, templates, suporte, domínios e operação.
 
 ## Jornada principal
 1. Visitante acessa landing page.
