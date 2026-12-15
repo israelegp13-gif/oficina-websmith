@@ -264,6 +264,22 @@ export function WorkshopPreview({ site, onTemplateChange, onSaveTemplate, saving
               </section>
             </div>
           )}
+          {site.gallery.length > 0 && (
+            <section className="border-t border-[#E2E8F0] px-6 py-8 sm:px-10">
+              <h2 className="mb-4 text-lg font-semibold text-[#111820]">Estrutura da oficina</h2>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {site.gallery.map((image, index) => (
+                  <img
+                    key={image.url}
+                    src={image.url}
+                    alt={image.alt || `Foto ${index + 1} de ${site.name}`}
+                    loading="lazy"
+                    className="aspect-[4/3] w-full rounded-lg object-cover"
+                  />
+                ))}
+              </div>
+            </section>
+          )}
           <footer className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-8 sm:px-10">
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
