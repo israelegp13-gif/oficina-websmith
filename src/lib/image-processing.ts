@@ -6,7 +6,7 @@ const cropTargets: Record<
   WorkshopMediaKind,
   { aspectRatio: number; width: number; height: number }
 > = {
-  logo: { aspectRatio: 1, width: 1200, height: 1200 },
+  logo: { aspectRatio: 2, width: 1600, height: 800 },
   cover: { aspectRatio: 16 / 9, width: 1920, height: 1080 },
   gallery: { aspectRatio: 4 / 3, width: 1600, height: 1200 },
 };
@@ -52,6 +52,31 @@ export function calculateCropRectangle(
   };
 }
 
+export function calculateContainRectangle(
+  sourceWidth: number,
+  sourceHeight: number,
+  targetWidth: number,
+  targetHeight: number,
+): CropRectangle {
+  if (
+    sourceWidth <= 0 ||
+    sourceHeight <= 0 ||
+    targetWidth <= 0 ||
+    targetHeight <= 0
+  ) {
+    throw new Error("Dimensões de imagem inválidas.");
+  }
+  const scale = Math.min(targetWidth / sourceWidth, targetHeight / sourceHeight);
+  const width = sourceWidth * scale;
+  const height = sourceHeight * scale;
+  return {
+    x: (targetWidth - width) / 2,
+    y: (targetHeight - height) / 2,
+    width,
+    height,
+  };
+}
+
 export async function cropAndOptimizeImage(
   file: File,
   kind: WorkshopMediaKind,
@@ -75,13 +100,6 @@ export async function cropAndOptimizeImage(
     ) {
       throw new Error("A resolução original é muito alta. Reduza a imagem antes de enviar.");
     }
-    const crop = calculateCropRectangle(
-      bitmap.width,
-      bitmap.height,
-      target.aspectRatio,
-      horizontalPosition,
-      verticalPosition,
-    );
     const canvas = document.createElement("canvas");
     canvas.width = target.width;
     canvas.height = target.height;
@@ -90,17 +108,44 @@ export async function cropAndOptimizeImage(
 
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = "high";
-    context.drawImage(
-      bitmap,
-      crop.x,
-      crop.y,
-      crop.width,
-      crop.height,
-      0,
-      0,
-      target.width,
-      target.height,
-    );
+    if (kind === "logo") {
+      const fit = calculateContainRectangle(
+        bitmap.width,
+        bitmap.height,
+        target.width,
+        target.height,
+      );
+      context.drawImage(
+        bitmap,
+        0,
+        0,
+        bitmap.width,
+        bitmap.height,
+        fit.x,
+        fit.y,
+        fit.width,
+        fit.height,
+      );
+    } else {
+      const crop = calculateCropRectangle(
+        bitmap.width,
+        bitmap.height,
+        target.aspectRatio,
+        horizontalPosition,
+        verticalPosition,
+      );
+      context.drawImage(
+        bitmap,
+        crop.x,
+        crop.y,
+        crop.width,
+        crop.height,
+        0,
+        0,
+        target.width,
+        target.height,
+      );
+    }
 
     const blob = await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob(
