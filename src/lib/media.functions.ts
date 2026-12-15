@@ -129,11 +129,11 @@ export const uploadImage = createServerFn({ method: "POST" })
     }
 
     if (data.kind === "logo" || data.kind === "cover") {
-      const column = data.kind === "logo" ? "logo_url" : "cover_url";
-      const { error: updateError } = await context.supabase
-        .from("workshops")
-        .update({ [column]: url })
-        .eq("id", workshopId);
+      const update =
+        data.kind === "logo"
+          ? await context.supabase.from("workshops").update({ logo_url: url }).eq("id", workshopId)
+          : await context.supabase.from("workshops").update({ cover_url: url }).eq("id", workshopId);
+      const updateError = update.error;
       if (updateError) {
         console.error("media workshop reference update", updateError.message);
         await context.supabase
@@ -183,11 +183,11 @@ export const deleteImage = createServerFn({ method: "POST" })
     if (!asset) return { ok: false as const, error: "Imagem não encontrada." };
 
     if (asset.kind === "logo" || asset.kind === "cover") {
-      const column = asset.kind === "logo" ? "logo_url" : "cover_url";
-      const { error: updateError } = await context.supabase
-        .from("workshops")
-        .update({ [column]: null })
-        .eq("id", workshopId);
+      const update =
+        asset.kind === "logo"
+          ? await context.supabase.from("workshops").update({ logo_url: null }).eq("id", workshopId)
+          : await context.supabase.from("workshops").update({ cover_url: null }).eq("id", workshopId);
+      const updateError = update.error;
       if (updateError) {
         console.error("media reference clear", updateError.message);
         return { ok: false as const, error: "Não foi possível remover a imagem da oficina." };
