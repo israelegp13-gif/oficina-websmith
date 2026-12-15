@@ -29,8 +29,7 @@ Adotar Superpowers:
 Não alegar que testes, lint, typecheck, build, deploy ou publicação foram executados sem evidência.
 
 ## Emil Design Engineering
-Para tarefas de interface, seguir obrigatoriamente `docs/EMIL-DESIGN-ENGINEERING.md` e a skill upstream de Emil Kowalski:
-https://github.com/emilkowalski/skills/tree/main/skills/emil-design-eng
+Para tarefas de interface, seguir obrigatoriamente `docs/EMIL-DESIGN-ENGINEERING.md` e a skill instalada em `.agents/skills/emil-design-eng/SKILL.md` (fonte upstream de Emil Kowalski: https://github.com/emilkowalski/skills/tree/main/skills/emil-design-eng). A cópia instalada inclui a licença MIT em `.agents/skills/emil-design-eng/LICENSE`.
 
 Não instalar dependências ou adicionar bibliotecas de animação apenas por preferência. Inspecionar a stack e componentes já disponíveis antes de escolher uma solução.
 
