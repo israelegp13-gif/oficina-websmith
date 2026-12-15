@@ -4,14 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MAX_GALLERY } from "@/lib/site";
-import {
-  cropAndOptimizeImage,
-  type WorkshopMediaKind,
-} from "@/lib/image-processing";
-import {
-  deleteImage,
-  uploadImage,
-} from "@/lib/media.functions";
+import { cropAndOptimizeImage, type WorkshopMediaKind } from "@/lib/image-processing";
+import { deleteImage, uploadImage } from "@/lib/media.functions";
 import { getWorkshopSetup } from "@/lib/workshop-onboarding.functions";
 
 export type WorkshopMediaAsset = {
@@ -326,7 +320,8 @@ export function WorkshopMediaManager({ assets, onAssetsChange }: Props) {
                 Ajustar {mediaLabels[activeKind].toLowerCase()}
               </h3>
               <p className="mt-1 text-xs text-[#64748B]">
-                Enquadramento {cropRatios[activeKind]}. Arraste os controles para posicionar a imagem.
+                Enquadramento {cropRatios[activeKind]}. Arraste os controles para posicionar a
+                imagem.
               </p>
             </div>
             <Button

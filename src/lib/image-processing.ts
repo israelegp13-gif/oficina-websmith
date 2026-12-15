@@ -25,12 +25,7 @@ export function calculateCropRectangle(
   horizontalPosition = 50,
   verticalPosition = 50,
 ): CropRectangle {
-  if (
-    sourceWidth <= 0 ||
-    sourceHeight <= 0 ||
-    aspectRatio <= 0 ||
-    !Number.isFinite(aspectRatio)
-  ) {
+  if (sourceWidth <= 0 || sourceHeight <= 0 || aspectRatio <= 0 || !Number.isFinite(aspectRatio)) {
     throw new Error("Dimensões de imagem inválidas.");
   }
 
@@ -73,7 +68,11 @@ export async function cropAndOptimizeImage(
   const target = cropTargets[kind];
   const bitmap = await createImageBitmap(file);
   try {
-    if (bitmap.width > 12000 || bitmap.height > 12000 || bitmap.width * bitmap.height > 40_000_000) {
+    if (
+      bitmap.width > 12000 ||
+      bitmap.height > 12000 ||
+      bitmap.width * bitmap.height > 40_000_000
+    ) {
       throw new Error("A resolução original é muito alta. Reduza a imagem antes de enviar.");
     }
     const crop = calculateCropRectangle(

@@ -8,10 +8,7 @@ import { MAX_GALLERY, MAX_UPLOAD_BYTES, validateImageFile } from "./site";
 const kindSchema = z.enum(["logo", "cover", "gallery"]);
 const altSchema = z.string().trim().max(160);
 
-async function getWorkshopId(context: {
-  supabase: SupabaseClient<Database>;
-  userId: string;
-}) {
+async function getWorkshopId(context: { supabase: SupabaseClient<Database>; userId: string }) {
   const { data, error } = await context.supabase
     .from("workshop_members")
     .select("workshop_id")
@@ -26,10 +23,7 @@ async function getWorkshopId(context: {
   return data.workshop_id;
 }
 
-async function removeStoredFiles(
-  supabase: SupabaseClient<Database>,
-  paths: string[],
-) {
+async function removeStoredFiles(supabase: SupabaseClient<Database>, paths: string[]) {
   if (!paths.length) return;
   const { error } = await supabase.storage.from("workshop-media").remove(paths);
   if (error) console.error("media storage cleanup", error.message);
@@ -132,7 +126,10 @@ export const uploadImage = createServerFn({ method: "POST" })
       const update =
         data.kind === "logo"
           ? await context.supabase.from("workshops").update({ logo_url: url }).eq("id", workshopId)
-          : await context.supabase.from("workshops").update({ cover_url: url }).eq("id", workshopId);
+          : await context.supabase
+              .from("workshops")
+              .update({ cover_url: url })
+              .eq("id", workshopId);
       const updateError = update.error;
       if (updateError) {
         console.error("media workshop reference update", updateError.message);
@@ -186,7 +183,10 @@ export const deleteImage = createServerFn({ method: "POST" })
       const update =
         asset.kind === "logo"
           ? await context.supabase.from("workshops").update({ logo_url: null }).eq("id", workshopId)
-          : await context.supabase.from("workshops").update({ cover_url: null }).eq("id", workshopId);
+          : await context.supabase
+              .from("workshops")
+              .update({ cover_url: null })
+              .eq("id", workshopId);
       const updateError = update.error;
       if (updateError) {
         console.error("media reference clear", updateError.message);
