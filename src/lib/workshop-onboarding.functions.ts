@@ -8,7 +8,6 @@ import {
   hoursSchema,
   serviceSchema,
   workshopInfoSchema,
-  type Hour,
 } from "@/lib/site";
 
 const setupSchema = workshopInfoSchema
@@ -85,7 +84,6 @@ export const saveWorkshopSetup = createServerFn({ method: "POST" })
       .update({
         ...profile,
         onboarding_step,
-        onboarding_done: false,
       })
       .eq("id", membership.workshop_id);
 
@@ -176,7 +174,7 @@ export const finishWorkshopOnboarding = createServerFn({ method: "POST" })
     if (workshopError || servicesError || !workshop) {
       throw new Error("Não foi possível validar a configuração da oficina.");
     }
-    const digits = (workshop.whatsapp ?? workshop.phone ?? "").replace(/\\D/g, "");
+    const digits = (workshop.whatsapp || workshop.phone || "").replace(/\\D/g, "");
     if (workshop.name.trim().length < 2 || digits.length < 10 || (count ?? 0) < 1) {
       throw new Error("Informe um contato e cadastre pelo menos um serviço ativo.");
     }
@@ -191,4 +189,3 @@ export const finishWorkshopOnboarding = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
-export type WorkshopSetupHour = Hour;
