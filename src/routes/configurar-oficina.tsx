@@ -223,6 +223,10 @@ function WorkshopOnboarding() {
     try {
       await saveService({ data: { action: "delete", id } });
       setServices((current) => current.filter((service) => service.id !== id));
+      if (editingServiceId === id) {
+        setEditingServiceId(null);
+        setServiceDraft({ name: "", description: "", category: "", price_note: "" });
+      }
       setNotice("Serviço removido.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível remover o serviço.");
