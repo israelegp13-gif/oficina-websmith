@@ -6,6 +6,7 @@ export const TEMPLATES = [
   { id: "premium", name: "Premium", short: "Composição editorial" },
 ] as const;
 export type TemplateId = (typeof TEMPLATES)[number]["id"];
+export const templateIdSchema = z.enum(["essencial", "profissional", "premium"]);
 export function isTemplateId(v: string): v is TemplateId {
   return TEMPLATES.some((t) => t.id === v);
 }

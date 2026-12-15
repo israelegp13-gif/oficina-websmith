@@ -3,7 +3,13 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { addressSchema, hoursSchema, serviceSchema, workshopInfoSchema } from "@/lib/site";
+import {
+  addressSchema,
+  hoursSchema,
+  serviceSchema,
+  templateIdSchema,
+  workshopInfoSchema,
+} from "@/lib/site";
 
 const setupSchema = workshopInfoSchema.extend(addressSchema.shape).extend({
   hours: hoursSchema,
@@ -36,7 +42,7 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const membership = await getMembership(context);
-    const [workshopResult, servicesResult] = await Promise.all([
+    const [workshopResult, servicesResult, mediaResult] = await Promise.all([
       context.supabase
         .from("workshops")
         .select(
@@ -49,12 +55,19 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
         .select("id, name, description, category, price_note, active, position")
         .eq("workshop_id", membership.workshop_id)
         .order("position", { ascending: true }),
+      context.supabase
+        .from("media_assets")
+        .select("url, alt, kind")
+        .eq("workshop_id", membership.workshop_id)
+        .order("created_at", { ascending: true }),
     ]);
 
-    if (workshopResult.error || servicesResult.error) {
+    if (workshopResult.error || servicesResult.error || mediaResult.error) {
       console.error(
         "getWorkshopSetup",
-        workshopResult.error?.message ?? servicesResult.error?.message,
+        workshopResult.error?.message ??
+          servicesResult.error?.message ??
+          mediaResult.error?.message,
       );
       throw new Error("Não foi possível carregar a configuração da oficina.");
     }
@@ -62,6 +75,7 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
     return {
       workshop: workshopResult.data,
       services: servicesResult.data ?? [],
+      media: mediaResult.data ?? [],
       role: membership.role,
     };
   });
@@ -180,6 +194,22 @@ export const finishWorkshopOnboarding = createServerFn({ method: "POST" })
     if (error) {
       console.error("finishWorkshopOnboarding", error.message);
       throw new Error("Não foi possível concluir a configuração.");
+    }
+    return { ok: true as const };
+  });
+
+export const saveWorkshopTemplate = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((data) => z.object({ template: templateIdSchema }).parse(data))
+  .handler(async ({ data, context }) => {
+    const membership = await getMembership(context);
+    const { error } = await context.supabase
+      .from("workshops")
+      .update({ template: data.template })
+      .eq("id", membership.workshop_id);
+    if (error) {
+      console.error("saveWorkshopTemplate", error.message);
+      throw new Error("Não foi possível salvar o modelo escolhido.");
     }
     return { ok: true as const };
   });
