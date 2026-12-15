@@ -1,13 +1,13 @@
-# AUTOSITES
+# WebSmith
 
 **Sua oficina merece estar na internet.**
 
-AUTOSITES é uma plataforma SaaS para oficinas mecânicas criarem, personalizarem, publicarem e administrarem sites profissionais sem precisar programar.
+WebSmith é uma plataforma SaaS para oficinas mecânicas criarem, personalizarem, publicarem e administrarem sites profissionais sem precisar programar.
 
 ## Ambientes do produto
-1. Site institucional: aquisição, demonstrações, planos e cadastro.
-2. Painel da oficina: onboarding, dados, serviços, mídia, aparência, publicação e métricas.
-3. Sites públicos: páginas rápidas, responsivas, indexáveis e orientadas à conversão.
+1. **Site institucional:** aquisição, demonstrações, planos e cadastro.
+2. **Painel da oficina:** onboarding, dados, serviços, mídia, aparência, publicação e métricas.
+3. **Sites públicos:** páginas rápidas, responsivas, indexáveis e orientadas à conversão.
 
 ## Documentação
 - [Manual de Marca](docs/BRAND-BOOK.md)
@@ -15,6 +15,7 @@ AUTOSITES é uma plataforma SaaS para oficinas mecânicas criarem, personalizare
 - [Arquitetura Técnica](docs/ARCHITECTURE.md)
 - [Design System](docs/DESIGN-SYSTEM.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Emil Design Engineering](docs/EMIL-DESIGN-ENGINEERING.md)
 - [Diretrizes para agentes](AGENTS.md)
 
 ## Princípios
@@ -24,22 +25,24 @@ AUTOSITES é uma plataforma SaaS para oficinas mecânicas criarem, personalizare
 - Sites mobile-first, rápidos, acessíveis e indexáveis.
 - Segurança, privacidade e qualidade desde o início.
 
-## Status
-Fundação e documentação. Nenhuma implementação funcional foi declarada concluída.
+## Estado atual
+O repositório contém a aplicação existente, integrações, migrações e testes. A presença desses arquivos não significa que os fluxos completos de cadastro, painel, publicação, cobrança e isolamento multi-tenant já estejam validados. Consulte o roadmap e os testes antes de considerar qualquer funcionalidade concluída.
 
-## Desenvolvimento
-Seguir Superpowers: brainstorming e design aprovado, plano, TDD, revisão e verificação final. Consulte AGENTS.md antes de iniciar tarefas.
-
-Repositório privado: https://github.com/israelegp13-gif/autosites
+## Processo de desenvolvimento
+- GitHub é a fonte oficial do código.
+- Trabalhar em branches de tarefa; não desenvolver diretamente em `main`.
+- Abrir Pull Request para revisão antes de integrar.
+- Aplicar Superpowers: esclarecer requisitos, planejar, TDD, revisão e verificação.
+- Aplicar Emil Design Engineering em tarefas de UI, interação e motion.
+- Lovable permanece como ambiente de visualização/integração existente; não reconstruir o projeto nem alterar configurações gerenciadas por ele sem necessidade e autorização.
+- Nunca declarar testes, build, deploy ou publicação sem evidência.
 
 ## Executar localmente
-Você precisa de Node.js e npm — [instalação com nvm](https://github.com/nvm-sh/nvm#installing-and-updating) — ou de [Bun](https://bun.sh/).
-
-Com npm:
+Requer Node.js e npm — [instalação com nvm](https://github.com/nvm-sh/nvm#installing-and-updating) — ou [Bun](https://bun.sh/).
 
 ```sh
-git clone https://github.com/israelegp13-gif/autosites.git
-cd autosites
+git clone https://github.com/israelegp13-gif/oficina-websmith.git
+cd oficina-websmith
 npm install
 npm run dev
 ```
@@ -54,28 +57,25 @@ bun run dev
 Comandos disponíveis:
 
 ```sh
-npm run test       # testes automatizados
-npm run lint       # análise estática
-npm run build      # build de produção
-npm run preview    # prévia do build
+npm run test
+npm run lint
+npm run build
+npm run preview
 ```
 
-## Estrutura do código
+## Estrutura
 - `src/`: aplicação, rotas, componentes, integrações e testes.
-- `public/`: arquivos públicos e ícone do site.
-- `drizzle/`: schema e migrações do banco de dados.
-- `supabase/`: configuração do backend gerenciado pelo Lovable Cloud.
-- `package.json`: dependências e scripts de desenvolvimento, teste e build.
-- `vite.config.ts`, `tsconfig.json`, `vitest.config.ts` e `eslint.config.js`: configurações de execução e qualidade.
+- `public/`: arquivos públicos.
+- `drizzle/` e `supabase/`: banco e migrações gerenciados pelo fluxo definido no projeto.
+- `package.json`: dependências e scripts.
 
-As variáveis públicas de ambiente ficam em `.env`. Não acrescente segredos a esse arquivo nem a outros arquivos versionados; chaves privadas devem ser configuradas em **Project Settings → Secrets**.
+## Ambiente e segredos
+Crie arquivos locais a partir de um exemplo seguro quando disponível. Arquivos `.env*` são ignorados pelo Git, exceto `.env.example`. Nunca inclua tokens, senhas, chaves privadas ou credenciais em commits. Segredos do Lovable devem permanecer em Project Settings → Secrets.
 
-## Built with
+## Stack observada
 - TanStack Start
 - TypeScript
 - React
 - Tailwind CSS
-- Lovable Cloud
-
-## Build with Lovable
-Abra o projeto no [editor Lovable](https://lovable.dev) para continuar construindo. A sincronização com o GitHub é configurada em **Project Settings → Git**; commits enviados à branch conectada também retornam ao Lovable.
+- Supabase / Lovable Cloud
+- Vitest
