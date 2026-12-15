@@ -59,7 +59,7 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
         .from("media_assets")
         .select("id, path, url, alt, kind")
         .eq("workshop_id", membership.workshop_id)
-        .order("created_at", { ascending: true }),
+        .order("created_at", { ascending: false }),
     ]);
 
     if (workshopResult.error || servicesResult.error || mediaResult.error) {
