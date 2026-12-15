@@ -342,7 +342,11 @@ export function WorkshopMediaManager({ assets, onAssetsChange }: Props) {
             <img
               src={sourcePreview}
               alt="Prévia do enquadramento"
-              className={activeKind === "logo" ? "h-full w-full bg-white object-contain p-4" : "h-full w-full object-cover"}
+              className={
+                activeKind === "logo"
+                  ? "h-full w-full bg-white object-contain p-4"
+                  : "h-full w-full object-cover"
+              }
               style={{ objectPosition: `${horizontalPosition}% ${verticalPosition}%` }}
             />
           </div>
