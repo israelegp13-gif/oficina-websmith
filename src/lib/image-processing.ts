@@ -63,8 +63,8 @@ export async function cropAndOptimizeImage(
   horizontalPosition: number,
   verticalPosition: number,
 ): Promise<File> {
-  if (!file.type.startsWith("image/")) {
-    throw new Error("Selecione um arquivo de imagem.");
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    throw new Error("Envie uma imagem JPG, PNG ou WebP.");
   }
   if (file.size > 20 * 1024 * 1024) {
     throw new Error("A imagem original deve ter até 20 MB.");
@@ -73,6 +73,9 @@ export async function cropAndOptimizeImage(
   const target = cropTargets[kind];
   const bitmap = await createImageBitmap(file);
   try {
+    if (bitmap.width > 12000 || bitmap.height > 12000 || bitmap.width * bitmap.height > 40_000_000) {
+      throw new Error("A resolução original é muito alta. Reduza a imagem antes de enviar.");
+    }
     const crop = calculateCropRectangle(
       bitmap.width,
       bitmap.height,
@@ -111,6 +114,9 @@ export async function cropAndOptimizeImage(
       );
     });
 
+    if (blob.type !== "image/webp") {
+      throw new Error("Seu navegador não conseguiu otimizar a imagem para WebP.");
+    }
     if (blob.size > MAX_UPLOAD_BYTES) {
       throw new Error("A imagem otimizada ainda passa de 5 MB. Escolha outra imagem.");
     }
