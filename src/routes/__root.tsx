@@ -80,13 +80,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "AUTOSITES — Sua oficina merece estar na internet" },
+      { title: "WebSmith — Sua oficina merece estar na internet" },
       {
         name: "description",
         content: "Crie um site profissional para sua oficina sem precisar programar.",
       },
-      { name: "author", content: "AUTOSITES" },
-      { property: "og:title", content: "AUTOSITES — Sua oficina merece estar na internet" },
+      { name: "author", content: "WebSmith" },
+      { property: "og:title", content: "WebSmith — Sua oficina merece estar na internet" },
       {
         property: "og:description",
         content: "Crie um site profissional para sua oficina sem precisar programar.",
@@ -116,7 +116,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="pt-BR">
       <head>
         <HeadContent />
       </head>
