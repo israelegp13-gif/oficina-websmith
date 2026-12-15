@@ -119,7 +119,14 @@ export const saveWorkshopService = createServerFn({ method: "POST" })
       return { ok: true as const };
     }
 
-    const { action: _action, id, ...service } = data;
+    const { id } = data;
+    const service = {
+      name: data.name,
+      description: data.description,
+      category: data.category,
+      price_note: data.price_note,
+      active: data.active,
+    };
     if (id) {
       const { error } = await context.supabase
         .from("services")
