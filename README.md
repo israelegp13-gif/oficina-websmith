@@ -15,6 +15,7 @@ WebSmith é uma plataforma SaaS para oficinas mecânicas criarem, personalizarem
 - [Arquitetura Técnica](docs/ARCHITECTURE.md)
 - [Design System](docs/DESIGN-SYSTEM.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Frontend Design](docs/FRONTEND-DESIGN.md)
 - [Emil Design Engineering](docs/EMIL-DESIGN-ENGINEERING.md)
 - [Diretrizes para agentes](AGENTS.md)
 
