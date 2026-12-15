@@ -13,22 +13,24 @@ type Props = {
 };
 
 function ContactButton({ site }: { site: SiteData }) {
-  const link = whatsappLink(
-    site.whatsapp || site.phone,
-    `Olá! Encontrei a ${site.name} pelo site.`,
-  );
-  return link ? (
-    <a
-      href={link}
-      target="_blank"
-      rel="noreferrer"
-      className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#FF6B35] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#E65322] active:scale-[0.99]"
-    >
-      Falar pelo WhatsApp
-    </a>
-  ) : (
+  const link = whatsappLink(site.whatsapp, `Olá! Encontrei a ${site.name} pelo site.`);
+  if (link) {
+    return (
+      <a href={link} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#FF6B35] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#E65322] active:scale-[0.99]">
+        Falar pelo WhatsApp
+      </a>
+    );
+  }
+  if (site.phone) {
+    return (
+      <a href={`tel:${site.phone.replace(/[^0-9+]/g, "")}`} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#FF6B35] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#E65322] active:scale-[0.99]">
+        Ligar para a oficina
+      </a>
+    );
+  }
+  return (
     <span className="inline-flex min-h-11 items-center rounded-lg bg-[#E2E8F0] px-5 text-sm font-semibold text-[#64748B]">
-      WhatsApp não informado
+      Contato não informado
     </span>
   );
 }
