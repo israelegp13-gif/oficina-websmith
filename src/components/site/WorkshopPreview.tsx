@@ -150,7 +150,7 @@ export function WorkshopPreview({ site, onTemplateChange, onSaveTemplate, saving
                     <img
                       src={site.logo_url}
                       alt={`Logo de ${site.name}`}
-                      className="h-10 w-10 rounded-lg object-contain"
+                      className="h-10 max-w-[144px] rounded-lg object-contain"
                     />
                   ) : null}
                   <span className="truncate text-lg font-bold tracking-tight">{site.name}</span>
@@ -194,7 +194,7 @@ export function WorkshopPreview({ site, onTemplateChange, onSaveTemplate, saving
                     <img
                       src={site.logo_url}
                       alt={`Logo de ${site.name}`}
-                      className="h-10 w-10 rounded-lg bg-white object-contain"
+                      className="h-10 max-w-[144px] rounded-lg bg-white object-contain"
                     />
                   ) : (
                     <Wrench className="h-7 w-7 text-[#FF6B35]" />
@@ -244,7 +244,7 @@ export function WorkshopPreview({ site, onTemplateChange, onSaveTemplate, saving
                     <img
                       src={site.logo_url}
                       alt={`Logo de ${site.name}`}
-                      className="h-9 w-9 rounded-md object-contain"
+                      className="h-10 max-w-[144px] rounded-md object-contain"
                     />
                   ) : (
                     <Wrench className="h-6 w-6 text-[#FF6B35]" />
