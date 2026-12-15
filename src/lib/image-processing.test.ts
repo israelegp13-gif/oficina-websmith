@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateCropRectangle } from "./image-processing";
+import { calculateContainRectangle, calculateCropRectangle } from "./image-processing";
 
 describe("image crop geometry", () => {
   it("crops a wide image to a square and moves the crop horizontally", () => {
@@ -29,5 +29,24 @@ describe("image crop geometry", () => {
       height: 100,
     });
     expect(() => calculateCropRectangle(0, 100, 1)).toThrow("Dimensões de imagem inválidas.");
+  });
+});
+
+describe("image contain geometry", () => {
+  it("preserves a wide logo without cropping its wordmark", () => {
+    expect(calculateContainRectangle(2400, 800, 1600, 800)).toEqual({
+      x: 0,
+      y: 133.33333333333334,
+      width: 1600,
+      height: 533.3333333333334,
+    });
+  });
+
+  it("centers a square mark inside the horizontal logo canvas", () => {
+    const fit = calculateContainRectangle(800, 800, 1600, 800);
+    expect(fit.x).toBe(400);
+    expect(fit.y).toBe(0);
+    expect(fit.width).toBe(800);
+    expect(fit.height).toBe(800);
   });
 });
