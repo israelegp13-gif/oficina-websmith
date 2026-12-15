@@ -16,7 +16,9 @@ export function LogoMark({ size = 26, className }: { size?: number; className?: 
 
 export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
   return (
-    <span className={`flex items-center gap-2.5 ${tone === "light" ? "text-primary-foreground" : "text-foreground"}`}>
+    <span
+      className={`flex items-center gap-2.5 ${tone === "light" ? "text-primary-foreground" : "text-foreground"}`}
+    >
       <LogoMark />
       <span className="text-[15px] font-bold tracking-[0.12em]">WebSmith</span>
     </span>
