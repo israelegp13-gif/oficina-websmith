@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, ArrowRight, Check, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Eye, Plus, Trash2 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -234,6 +234,11 @@ function WorkshopOnboarding() {
   async function onSaveAndExit() {
     const saved = await persist(step);
     if (saved) await navigate({ to: "/painel" });
+  }
+
+  async function onPreview() {
+    const saved = await persist(4);
+    if (saved) await navigate({ to: "/previa-oficina" });
   }
 
   async function onFinish() {
@@ -813,6 +818,11 @@ function WorkshopOnboarding() {
               </Button>
             ) : (
               <span className="text-xs text-[#64748B]">Você pode sair e continuar depois.</span>
+            )}
+            {step === 4 && (
+              <Button type="button" variant="outline" disabled={saving} onClick={() => void onPreview()}>
+                <Eye className="h-4 w-4" /> Ver prévia do site
+              </Button>
             )}
             {step < 4 ? (
               <Button
