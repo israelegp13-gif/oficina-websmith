@@ -3,22 +3,15 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import {
-  addressSchema,
-  hoursSchema,
-  serviceSchema,
-  workshopInfoSchema,
-} from "@/lib/site";
+import { addressSchema, hoursSchema, serviceSchema, workshopInfoSchema } from "@/lib/site";
 
-const setupSchema = workshopInfoSchema
-  .extend(addressSchema.shape)
-  .extend({
-    hours: hoursSchema,
-    specialties: z.array(z.string().trim().min(1).max(60)).max(20),
-    differentials: z.array(z.string().trim().min(1).max(100)).max(10),
-    template: z.enum(["essencial", "profissional", "premium"]),
-    onboarding_step: z.number().int().min(1).max(4),
-  });
+const setupSchema = workshopInfoSchema.extend(addressSchema.shape).extend({
+  hours: hoursSchema,
+  specialties: z.array(z.string().trim().min(1).max(60)).max(20),
+  differentials: z.array(z.string().trim().min(1).max(100)).max(10),
+  template: z.enum(["essencial", "profissional", "premium"]),
+  onboarding_step: z.number().int().min(1).max(4),
+});
 
 const serviceInputSchema = serviceSchema.extend({
   id: z.string().uuid().optional(),
@@ -97,10 +90,12 @@ export const saveWorkshopSetup = createServerFn({ method: "POST" })
 export const saveWorkshopService = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data) =>
-    z.discriminatedUnion("action", [
-      z.object({ action: z.literal("delete"), id: z.string().uuid() }),
-      z.object({ action: z.literal("save") }).extend(serviceInputSchema.shape),
-    ]).parse(data),
+    z
+      .discriminatedUnion("action", [
+        z.object({ action: z.literal("delete"), id: z.string().uuid() }),
+        z.object({ action: z.literal("save") }).extend(serviceInputSchema.shape),
+      ])
+      .parse(data),
   )
   .handler(async ({ data, context }) => {
     const membership = await getMembership(context);
@@ -188,4 +183,3 @@ export const finishWorkshopOnboarding = createServerFn({ method: "POST" })
     }
     return { ok: true as const };
   });
-
