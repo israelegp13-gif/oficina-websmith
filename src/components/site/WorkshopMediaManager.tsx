@@ -48,7 +48,7 @@ function MediaCard({
   disabled,
 }: {
   kind: WorkshopMediaKind;
-  asset?: WorkshopMediaAsset;
+  asset: WorkshopMediaAsset | undefined;
   onChoose: (kind: WorkshopMediaKind) => void;
   onDelete?: (id: string) => void;
   disabled: boolean;
