@@ -35,7 +35,7 @@ const mediaDescriptions: Record<WorkshopMediaKind, string> = {
 };
 
 const cropRatios: Record<WorkshopMediaKind, string> = {
-  logo: "1:1",
+  logo: "proporção original",
   cover: "16:9",
   gallery: "4:3",
 };
@@ -54,7 +54,7 @@ function MediaCard({
   disabled: boolean;
 }) {
   const ratioClass =
-    kind === "logo" ? "aspect-square" : kind === "cover" ? "aspect-video" : "aspect-[4/3]";
+    kind === "logo" ? "aspect-[2/1]" : kind === "cover" ? "aspect-video" : "aspect-[4/3]";
 
   return (
     <article className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4">
@@ -337,42 +337,48 @@ export function WorkshopMediaManager({ assets, onAssetsChange }: Props) {
           </div>
 
           <div
-            className={`mx-auto max-h-[360px] overflow-hidden rounded-lg bg-[#111820] ${activeKind === "logo" ? "aspect-square max-w-[280px]" : activeKind === "cover" ? "aspect-video max-w-[640px]" : "aspect-[4/3] max-w-[480px]"}`}
+            className={`mx-auto max-h-[360px] overflow-hidden rounded-lg bg-[#111820] ${activeKind === "logo" ? "aspect-[2/1] max-w-[560px]" : activeKind === "cover" ? "aspect-video max-w-[640px]" : "aspect-[4/3] max-w-[480px]"}`}
           >
             <img
               src={sourcePreview}
               alt="Prévia do enquadramento"
-              className="h-full w-full object-cover"
+              className={activeKind === "logo" ? "h-full w-full bg-white object-contain p-4" : "h-full w-full object-cover"}
               style={{ objectPosition: `${horizontalPosition}% ${verticalPosition}%` }}
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-xs font-medium text-[#475569]">
-              Posição horizontal
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={horizontalPosition}
-                onChange={(event) => setHorizontalPosition(Number(event.target.value))}
-                className="mt-2 w-full accent-[#FF6B35]"
-                aria-label="Ajustar posição horizontal do recorte"
-              />
-            </label>
-            <label className="block text-xs font-medium text-[#475569]">
-              Posição vertical
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={verticalPosition}
-                onChange={(event) => setVerticalPosition(Number(event.target.value))}
-                className="mt-2 w-full accent-[#FF6B35]"
-                aria-label="Ajustar posição vertical do recorte"
-              />
-            </label>
-          </div>
+          {activeKind === "logo" ? (
+            <p className="text-xs leading-5 text-[#64748B]">
+              O logotipo será ajustado sem cortar o símbolo ou o nome da oficina.
+            </p>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block text-xs font-medium text-[#475569]">
+                Posição horizontal
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={horizontalPosition}
+                  onChange={(event) => setHorizontalPosition(Number(event.target.value))}
+                  className="mt-2 w-full accent-[#FF6B35]"
+                  aria-label="Ajustar posição horizontal do recorte"
+                />
+              </label>
+              <label className="block text-xs font-medium text-[#475569]">
+                Posição vertical
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={verticalPosition}
+                  onChange={(event) => setVerticalPosition(Number(event.target.value))}
+                  className="mt-2 w-full accent-[#FF6B35]"
+                  aria-label="Ajustar posição vertical do recorte"
+                />
+              </label>
+            </div>
+          )}
 
           <label className="block text-sm font-medium text-[#111820]">
             Texto alternativo
