@@ -320,8 +320,7 @@ export function WorkshopMediaManager({ assets, onAssetsChange }: Props) {
                 Ajustar {mediaLabels[activeKind].toLowerCase()}
               </h3>
               <p className="mt-1 text-xs text-[#64748B]">
-                Enquadramento {cropRatios[activeKind]}. Arraste os controles para posicionar a
-                imagem.
+                Enquadramento {cropRatios[activeKind]}. Confira a prévia antes de salvar.
               </p>
             </div>
             <Button
