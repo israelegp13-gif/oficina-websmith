@@ -180,6 +180,16 @@ export const deleteImage = createServerFn({ method: "POST" })
     if (!asset) return { ok: false as const, error: "Imagem não encontrada." };
 
     if (asset.kind === "logo" || asset.kind === "cover") {
+      const { data: related, error: relatedError } = await context.supabase
+        .from("media_assets")
+        .select("id,path")
+        .eq("workshop_id", workshopId)
+        .eq("kind", asset.kind);
+      if (relatedError) {
+        console.error("media related assets lookup", relatedError.message);
+        return { ok: false as const, error: "Não foi possível remover a imagem da oficina." };
+      }
+
       const update =
         asset.kind === "logo"
           ? await context.supabase.from("workshops").update({ logo_url: null }).eq("id", workshopId)
@@ -187,11 +197,26 @@ export const deleteImage = createServerFn({ method: "POST" })
               .from("workshops")
               .update({ cover_url: null })
               .eq("id", workshopId);
-      const updateError = update.error;
-      if (updateError) {
-        console.error("media reference clear", updateError.message);
+      if (update.error) {
+        console.error("media reference clear", update.error.message);
         return { ok: false as const, error: "Não foi possível remover a imagem da oficina." };
       }
+
+      const ids = (related ?? []).map((item) => item.id);
+      const paths = (related ?? []).map((item) => item.path);
+      if (ids.length) {
+        const { error: deleteError } = await context.supabase
+          .from("media_assets")
+          .delete()
+          .in("id", ids)
+          .eq("workshop_id", workshopId);
+        if (deleteError) {
+          console.error("media metadata delete", deleteError.message);
+          return { ok: false as const, error: "Não foi possível remover a imagem." };
+        }
+      }
+      await removeStoredFiles(context.supabase, paths);
+      return { ok: true as const };
     }
 
     const { error: deleteError } = await context.supabase
