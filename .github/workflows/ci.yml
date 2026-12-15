@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [feat/workshop-onboarding-flow, feat/workshop-site-preview]
+    branches: [feat/workshop-onboarding-flow, feat/workshop-site-preview, feat/workshop-media-management]
   pull_request:
-    branches: [main, chore/websmith-emil-design-engineering, feat/saas-foundation-auth-onboarding-v2, feat/workshop-onboarding-flow]
+    branches: [main, chore/websmith-emil-design-engineering, feat/saas-foundation-auth-onboarding-v2, feat/workshop-onboarding-flow, feat/workshop-site-preview]
   workflow_dispatch:
     inputs:
       ref:
