@@ -31,7 +31,7 @@ async function removeStoredFiles(supabase: SupabaseClient<Database>, paths: stri
 
 export const uploadImage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((value) => {
+  .validator((value) => {
     if (!(value instanceof FormData)) throw new Error("Envio inválido.");
     const file = value.get("file");
     if (!(file instanceof File)) throw new Error("Selecione uma imagem.");
@@ -163,7 +163,7 @@ export const uploadImage = createServerFn({ method: "POST" })
 
 export const deleteImage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((value) => z.object({ id: z.uuid() }).parse(value))
+  .validator((value) => z.object({ id: z.uuid() }).parse(value))
   .handler(async ({ data, context }) => {
     const workshopId = await getWorkshopId(context);
     const { data: asset, error: assetError } = await context.supabase
