@@ -123,7 +123,7 @@ export function WorkshopPreview({ site, onTemplateChange, onSaveTemplate, saving
             type="button"
             aria-pressed={viewport === "desktop"}
             onClick={() => setViewport("desktop")}
-            className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium ${viewport === "desktop" ? "bg-[#111820] text-white" : "text-[#64748B]"}`}
+            className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35] focus-visible:ring-offset-2 ${viewport === "desktop" ? "bg-[#111820] text-white" : "text-[#64748B]"}`}
           >
             <Monitor className="h-4 w-4" /> Desktop
           </button>
@@ -131,7 +131,7 @@ export function WorkshopPreview({ site, onTemplateChange, onSaveTemplate, saving
             type="button"
             aria-pressed={viewport === "mobile"}
             onClick={() => setViewport("mobile")}
-            className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium ${viewport === "mobile" ? "bg-[#111820] text-white" : "text-[#64748B]"}`}
+            className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35] focus-visible:ring-offset-2 ${viewport === "mobile" ? "bg-[#111820] text-white" : "text-[#64748B]"}`}
           >
             <Smartphone className="h-4 w-4" /> Celular
           </button>
