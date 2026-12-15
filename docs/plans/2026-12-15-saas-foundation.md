@@ -54,3 +54,4 @@ O workflow de CI também reconhece PRs destinados à branch-base do PR #1, permi
 - Nenhum identificador de usuário, papel ou plano é confiado ao frontend.
 - Nenhuma migration, arquivo gerado ou segredo é alterado.
 - Lint, typecheck, testes e build passam antes de abrir PR para revisão.
+
