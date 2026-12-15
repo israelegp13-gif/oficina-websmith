@@ -3,6 +3,10 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ArrowRight, Check, Eye, Plus, Trash2 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
+import {
+  WorkshopMediaManager,
+  type WorkshopMediaAsset,
+} from "@/components/site/WorkshopMediaManager";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -91,6 +95,7 @@ function WorkshopOnboarding() {
   const finishSetup = useServerFn(finishWorkshopOnboarding);
   const [setup, setSetup] = useState<Setup>(emptySetup);
   const [services, setServices] = useState<Service[]>([]);
+  const [media, setMedia] = useState<WorkshopMediaAsset[]>([]);
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -143,6 +148,7 @@ function WorkshopOnboarding() {
           template: w.template,
         });
         setServices(result.services as Service[]);
+        setMedia(result.media as WorkshopMediaAsset[]);
         setStep(Math.min(4, Math.max(1, w.onboarding_step ?? 1)));
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : "Não foi possível carregar os dados.");
@@ -803,6 +809,7 @@ function WorkshopOnboarding() {
                   separada.
                 </p>
               </div>
+              <WorkshopMediaManager assets={media} onAssetsChange={setMedia} />
             </div>
           )}
 
