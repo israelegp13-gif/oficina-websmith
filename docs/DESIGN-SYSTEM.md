@@ -1,4 +1,4 @@
-# AUTOSITES — Design System
+# WebSmith — Design System
 **Versão 1.0**
 
 ## Fundamentos
@@ -50,7 +50,7 @@ Fundo branco, borda sutil, raio 12 px, padding 20–24 px. Sombras leves somente
 
 **Painel:** fundo Auto Mist, navegação consistente, superfícies brancas, laranja reservado à ação principal, baixa densidade cognitiva.
 
-**Sites públicos:** composição própria por template. A marca da oficina deve prevalecer sobre a marca AUTOSITES. Conteúdo responsivo, acessível e com CTA claro.
+**Sites públicos:** composição própria por template. A marca da oficina deve prevalecer sobre a marca WebSmith. Conteúdo responsivo, acessível e com CTA claro.
 
 ## Templates
 Essencial: direto e informativo. Profissional: confiança, diferenciais e captação. Premium: composição editorial e recursos avançados. Compartilhar schemas e componentes de conteúdo, mas não apenas trocar cores.
