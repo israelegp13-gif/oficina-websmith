@@ -1,0 +1,185 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { addressSchema, hoursSchema, serviceSchema, workshopInfoSchema } from "@/lib/site";
+
+const setupSchema = workshopInfoSchema.extend(addressSchema.shape).extend({
+  hours: hoursSchema,
+  specialties: z.array(z.string().trim().min(1).max(60)).max(20),
+  differentials: z.array(z.string().trim().min(1).max(100)).max(10),
+  template: z.enum(["essencial", "profissional", "premium"]),
+  onboarding_step: z.number().int().min(1).max(4),
+});
+
+const serviceInputSchema = serviceSchema.extend({
+  id: z.string().uuid().optional(),
+  active: z.boolean().default(true),
+});
+
+async function getMembership(context: { supabase: SupabaseClient<Database>; userId: string }) {
+  const { data, error } = await context.supabase
+    .from("workshop_members")
+    .select("workshop_id, role")
+    .eq("user_id", context.userId)
+    .maybeSingle();
+  if (error) {
+    console.error("workshop onboarding membership", error.message);
+    throw new Error("Não foi possível validar o acesso à oficina.");
+  }
+  if (!data) throw new Error("Crie ou vincule uma oficina antes de continuar.");
+  return data as { workshop_id: string; role: "owner" | "editor" };
+}
+
+export const getWorkshopSetup = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const membership = await getMembership(context);
+    const [workshopResult, servicesResult] = await Promise.all([
+      context.supabase
+        .from("workshops")
+        .select(
+          "id, name, slug, tagline, description, phone, whatsapp, email, instagram, facebook, street, neighborhood, city, state, postal_code, hours, specialties, differentials, template, logo_url, cover_url, onboarding_step, onboarding_done",
+        )
+        .eq("id", membership.workshop_id)
+        .maybeSingle(),
+      context.supabase
+        .from("services")
+        .select("id, name, description, category, price_note, active, position")
+        .eq("workshop_id", membership.workshop_id)
+        .order("position", { ascending: true }),
+    ]);
+
+    if (workshopResult.error || servicesResult.error) {
+      console.error(
+        "getWorkshopSetup",
+        workshopResult.error?.message ?? servicesResult.error?.message,
+      );
+      throw new Error("Não foi possível carregar a configuração da oficina.");
+    }
+    if (!workshopResult.data) throw new Error("Oficina não encontrada.");
+    return {
+      workshop: workshopResult.data,
+      services: servicesResult.data ?? [],
+      role: membership.role,
+    };
+  });
+
+export const saveWorkshopSetup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((data) => setupSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    const membership = await getMembership(context);
+    const { onboarding_step, ...profile } = data;
+    const { error } = await context.supabase
+      .from("workshops")
+      .update({
+        ...profile,
+        onboarding_step,
+      })
+      .eq("id", membership.workshop_id);
+
+    if (error) {
+      console.error("saveWorkshopSetup", error.message);
+      throw new Error("Não foi possível salvar os dados. Tente novamente.");
+    }
+    return { ok: true as const };
+  });
+
+export const saveWorkshopService = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((data) =>
+    z
+      .discriminatedUnion("action", [
+        z.object({ action: z.literal("delete"), id: z.string().uuid() }),
+        z.object({ action: z.literal("save") }).extend(serviceInputSchema.shape),
+      ])
+      .parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const membership = await getMembership(context);
+    if (data.action === "delete") {
+      const { error } = await context.supabase
+        .from("services")
+        .delete()
+        .eq("id", data.id)
+        .eq("workshop_id", membership.workshop_id);
+      if (error) {
+        console.error("deleteWorkshopService", error.message);
+        throw new Error("Não foi possível remover o serviço.");
+      }
+      return { ok: true as const };
+    }
+
+    const { id } = data;
+    const service = {
+      name: data.name,
+      description: data.description,
+      category: data.category,
+      price_note: data.price_note,
+      active: data.active,
+    };
+    if (id) {
+      const { error } = await context.supabase
+        .from("services")
+        .update(service)
+        .eq("id", id)
+        .eq("workshop_id", membership.workshop_id);
+      if (error) {
+        console.error("updateWorkshopService", error.message);
+        throw new Error("Não foi possível atualizar o serviço.");
+      }
+    } else {
+      const { count, error: countError } = await context.supabase
+        .from("services")
+        .select("id", { count: "exact", head: true })
+        .eq("workshop_id", membership.workshop_id);
+      if (countError) throw new Error("Não foi possível validar os serviços.");
+      const { error } = await context.supabase.from("services").insert({
+        ...service,
+        workshop_id: membership.workshop_id,
+        position: count ?? 0,
+      });
+      if (error) {
+        console.error("createWorkshopService", error.message);
+        throw new Error("Não foi possível cadastrar o serviço.");
+      }
+    }
+    return { ok: true as const };
+  });
+
+export const finishWorkshopOnboarding = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const membership = await getMembership(context);
+    const [{ data: workshop, error: workshopError }, { count, error: servicesError }] =
+      await Promise.all([
+        context.supabase
+          .from("workshops")
+          .select("name, whatsapp, phone")
+          .eq("id", membership.workshop_id)
+          .maybeSingle(),
+        context.supabase
+          .from("services")
+          .select("id", { count: "exact", head: true })
+          .eq("workshop_id", membership.workshop_id)
+          .eq("active", true),
+      ]);
+    if (workshopError || servicesError || !workshop) {
+      throw new Error("Não foi possível validar a configuração da oficina.");
+    }
+    const digits = (workshop.whatsapp || workshop.phone || "").replace(/\\D/g, "");
+    if (workshop.name.trim().length < 2 || digits.length < 10 || (count ?? 0) < 1) {
+      throw new Error("Informe um contato e cadastre pelo menos um serviço ativo.");
+    }
+    const { error } = await context.supabase
+      .from("workshops")
+      .update({ onboarding_done: true, onboarding_step: 4 })
+      .eq("id", membership.workshop_id);
+    if (error) {
+      console.error("finishWorkshopOnboarding", error.message);
+      throw new Error("Não foi possível concluir a configuração.");
+    }
+    return { ok: true as const };
+  });

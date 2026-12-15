@@ -148,9 +148,15 @@ function Dashboard() {
               </span>
             </div>
             <p className="mt-5 text-sm text-muted-foreground">
-              A oficina foi vinculada à sua conta. O próximo passo será completar as informações,
-              cadastrar serviços e escolher o modelo do site.
+              A oficina foi vinculada à sua conta. Complete as informações, cadastre os serviços e
+              escolha o modelo do site para preparar sua presença digital.
             </p>
+            <Link
+              to="/configurar-oficina"
+              className="mt-5 inline-flex h-11 items-center justify-center rounded-lg bg-[#FF6B35] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#E65322] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              {workshop.onboarding_done ? "Editar site da oficina" : "Continuar configuração"}
+            </Link>
           </div>
         ) : (
           <form
