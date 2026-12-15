@@ -172,6 +172,7 @@ function WorkshopOnboarding() {
       await saveSetup({ data: { ...setup, onboarding_step: nextStep } });
       setStep(nextStep);
       setNotice("Alterações salvas.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return true;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível salvar os dados.");
@@ -230,6 +231,11 @@ function WorkshopOnboarding() {
     }
   }
 
+  async function onSaveAndExit() {
+    const saved = await persist(step);
+    if (saved) await navigate({ to: "/painel" });
+  }
+
   async function onFinish() {
     const saved = await persist(4);
     if (!saved) return;
@@ -259,9 +265,9 @@ function WorkshopOnboarding() {
       <header className="border-b border-[#E2E8F0] bg-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
           <Link to="/painel" aria-label="Voltar ao painel"><Logo tone="dark" /></Link>
-          <Link to="/painel" className="text-sm font-medium text-[#64748B] hover:text-[#111820]">
+          <button type="button" onClick={() => void onSaveAndExit()} disabled={saving} className="text-sm font-medium text-[#64748B] transition-colors hover:text-[#111820] disabled:opacity-50">
             Salvar e sair
-          </Link>
+          </button>
         </div>
       </header>
 
