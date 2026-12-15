@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { Logo } from "@/components/brand/Logo";
 
 type AuthMode = "login" | "signup" | "recover" | "reset";
 
@@ -89,8 +90,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     <main className="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-12">
       <section className="w-full max-w-md rounded-2xl border border-border bg-background p-6 shadow-sm sm:p-8">
         <Link to="/" className="inline-flex items-center text-sm font-semibold tracking-tight text-foreground">
-          <span className="mr-2 inline-flex size-8 items-center justify-center rounded-lg bg-[#111820] text-sm font-bold text-white">W</span>
-          WebSmith
+          <Logo tone="dark" />
         </Link>
         <div className="mt-8">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">{current.title}</h1>
