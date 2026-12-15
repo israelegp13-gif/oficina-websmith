@@ -48,7 +48,10 @@ function Dashboard() {
         const result = await loadWorkshop();
         if (active) setWorkshop(result.workshop as Workshop | null);
       } catch {
-        if (active) setError("Não foi possível carregar seu painel. Atualize a página para tentar novamente.");
+        if (active)
+          setError(
+            "Não foi possível carregar seu painel. Atualize a página para tentar novamente.",
+          );
       } finally {
         if (active) setLoading(false);
       }
@@ -65,7 +68,9 @@ function Dashboard() {
     setError("");
     setSaving(true);
     try {
-      const result = await saveWorkshop({ data: { name: name.trim(), slug: slug.trim().toLowerCase() } });
+      const result = await saveWorkshop({
+        data: { name: name.trim(), slug: slug.trim().toLowerCase() },
+      });
       if (!result.ok) {
         setError(result.error);
         return;
@@ -87,50 +92,121 @@ function Dashboard() {
   }
 
   if (loading) {
-    return <main className="flex min-h-screen items-center justify-center bg-muted/40 px-4"><p className="text-sm text-muted-foreground">Carregando seu painel...</p></main>;
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-muted/40 px-4">
+        <p className="text-sm text-muted-foreground">Carregando seu painel...</p>
+      </main>
+    );
   }
 
   return (
     <main className="min-h-screen bg-muted/40">
       <header className="border-b border-border bg-background">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-          <Link to="/" aria-label="WebSmith — início"><Logo tone="dark" /></Link>
-          <button onClick={onSignOut} className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground">Sair</button>
+          <Link to="/" aria-label="WebSmith — início">
+            <Logo tone="dark" />
+          </Link>
+          <button
+            onClick={onSignOut}
+            className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
+          >
+            Sair
+          </button>
         </div>
       </header>
       <section className="mx-auto max-w-3xl px-5 py-12 sm:py-16">
         <p className="text-sm font-medium text-[#E65322]">Seu espaço de trabalho</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">Vamos colocar sua oficina na internet.</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">Aqui começa a configuração do seu site. Seus dados serão usados para montar uma apresentação profissional da oficina.</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
+          Vamos colocar sua oficina na internet.
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
+          Aqui começa a configuração do seu site. Seus dados serão usados para montar uma
+          apresentação profissional da oficina.
+        </p>
 
-        {error && <p role="alert" className="mt-6 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p>}
+        {error && (
+          <p
+            role="alert"
+            className="mt-6 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+          >
+            {error}
+          </p>
+        )}
 
         {workshop ? (
           <div className="mt-8 rounded-xl border border-border bg-background p-6 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-xl font-semibold text-foreground">{workshop.name}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Seu endereço reservado: <strong className="font-medium text-foreground">{workshop.slug}</strong></p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Seu endereço reservado:{" "}
+                  <strong className="font-medium text-foreground">{workshop.slug}</strong>
+                </p>
               </div>
-              <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">{workshop.status === "published" ? "Publicado" : "Rascunho"}</span>
+              <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+                {workshop.status === "published" ? "Publicado" : "Rascunho"}
+              </span>
             </div>
-            <p className="mt-5 text-sm text-muted-foreground">A oficina foi vinculada à sua conta. O próximo passo será completar as informações, cadastrar serviços e escolher o modelo do site.</p>
+            <p className="mt-5 text-sm text-muted-foreground">
+              A oficina foi vinculada à sua conta. O próximo passo será completar as informações,
+              cadastrar serviços e escolher o modelo do site.
+            </p>
           </div>
         ) : (
-          <form onSubmit={onCreate} className="mt-8 space-y-5 rounded-xl border border-border bg-background p-6 shadow-sm">
+          <form
+            onSubmit={onCreate}
+            className="mt-8 space-y-5 rounded-xl border border-border bg-background p-6 shadow-sm"
+          >
             <div>
-              <label htmlFor="workshop-name" className="block text-sm font-medium text-foreground">Nome da oficina</label>
-              <input id="workshop-name" required minLength={2} maxLength={120} value={name} onChange={(event) => { const value = event.target.value; setName(value); if (!slugEdited) setSlug(slugify(value)); }} placeholder="Ex.: Oficina Central" className="mt-2 h-12 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+              <label htmlFor="workshop-name" className="block text-sm font-medium text-foreground">
+                Nome da oficina
+              </label>
+              <input
+                id="workshop-name"
+                required
+                minLength={2}
+                maxLength={120}
+                value={name}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setName(value);
+                  if (!slugEdited) setSlug(slugify(value));
+                }}
+                placeholder="Ex.: Oficina Central"
+                className="mt-2 h-12 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
             </div>
             <div>
-              <label htmlFor="workshop-slug" className="block text-sm font-medium text-foreground">Endereço do seu site</label>
+              <label htmlFor="workshop-slug" className="block text-sm font-medium text-foreground">
+                Endereço do seu site
+              </label>
               <div className="mt-2 flex min-h-12 items-center rounded-lg border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
-                <input id="workshop-slug" required minLength={3} maxLength={50} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={slug} onChange={(event) => { setSlug(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")); setSlugEdited(true); }} placeholder="oficina-central" className="h-11 min-w-0 flex-1 rounded-l-lg bg-transparent px-3 text-sm outline-none" />
+                <input
+                  id="workshop-slug"
+                  required
+                  minLength={3}
+                  maxLength={50}
+                  pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+                  value={slug}
+                  onChange={(event) => {
+                    setSlug(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""));
+                    setSlugEdited(true);
+                  }}
+                  placeholder="oficina-central"
+                  className="h-11 min-w-0 flex-1 rounded-l-lg bg-transparent px-3 text-sm outline-none"
+                />
                 <span className="pr-3 text-xs text-muted-foreground">endereço do site</span>
               </div>
-              <p className="mt-1.5 text-xs text-muted-foreground">Use letras minúsculas, números e hífens. O domínio final será confirmado antes da publicação.</p>
+              <p className="mt-1.5 text-xs text-muted-foreground">
+                Use letras minúsculas, números e hífens. O domínio final será confirmado antes da
+                publicação.
+              </p>
             </div>
-            <button type="submit" disabled={saving || !name.trim() || !slug.trim()} className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-[#FF6B35] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#E65322] disabled:cursor-not-allowed disabled:opacity-60">
+            <button
+              type="submit"
+              disabled={saving || !name.trim() || !slug.trim()}
+              className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-[#FF6B35] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#E65322] disabled:cursor-not-allowed disabled:opacity-60"
+            >
               {saving ? "Criando oficina..." : "Criar minha oficina"}
             </button>
           </form>
