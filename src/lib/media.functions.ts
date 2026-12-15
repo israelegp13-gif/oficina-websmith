@@ -69,17 +69,15 @@ export const uploadImage = createServerFn({ method: "POST" })
           );
       }
     }
-    const ins = await sb
-      .from("media_assets")
-      .insert({
-        workshop_id: wid,
-        path,
-        url,
-        kind: data.kind,
-        size_bytes: buf.byteLength,
-        mime_type: check.type,
-        alt: data.alt || null,
-      });
+    const ins = await sb.from("media_assets").insert({
+      workshop_id: wid,
+      path,
+      url,
+      kind: data.kind,
+      size_bytes: buf.byteLength,
+      mime_type: check.type,
+      alt: data.alt || null,
+    });
     if (ins.error) return { ok: false as const, error: "Não foi possível salvar a imagem." };
     if (data.kind === "logo") await sb.from("workshops").update({ logo_url: url }).eq("id", wid);
     if (data.kind === "cover") await sb.from("workshops").update({ cover_url: url }).eq("id", wid);
