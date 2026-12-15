@@ -58,12 +58,7 @@ export function calculateContainRectangle(
   targetWidth: number,
   targetHeight: number,
 ): CropRectangle {
-  if (
-    sourceWidth <= 0 ||
-    sourceHeight <= 0 ||
-    targetWidth <= 0 ||
-    targetHeight <= 0
-  ) {
+  if (sourceWidth <= 0 || sourceHeight <= 0 || targetWidth <= 0 || targetHeight <= 0) {
     throw new Error("Dimensões de imagem inválidas.");
   }
   const scale = Math.min(targetWidth / sourceWidth, targetHeight / sourceHeight);
