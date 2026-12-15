@@ -13,7 +13,7 @@ Permitir que o proprietário personalize a presença digital da oficina com logo
 - Gerar URLs assinadas para a prévia privada; a rota pública de mídia só entrega assets vinculados a oficinas publicadas.
 
 ## Escopo
-1. Auditar bucket, políticas de Storage e RLS reais antes de usar o upload.
+1. Auditoria realizada no Supabase conectado: bucket `workshop-media` existe e é privado; políticas autenticadas permitem upload/leitura/exclusão apenas na pasta do tenant; RLS de `media_assets` restringe inserção/exclusão a membros e leitura pública a oficinas publicadas.
 2. Fortalecer upload/exclusão: validar antes de ler o corpo, checar erros, limpar objetos órfãos e limitar ações à oficina autenticada.
 3. Servir imagens publicamente somente quando o asset estiver associado a oficina publicada.
 4. Gerar URLs temporárias autenticadas para imagens da prévia privada.
@@ -22,7 +22,7 @@ Permitir que o proprietário personalize a presença digital da oficina com logo
 7. Testar validação, geometria do recorte e limites; executar Prettier, ESLint, testes, build e TypeScript via CI.
 
 ## Riscos e limites
-- O bucket existente é privado. Não torná-lo público.
+- O bucket existente foi confirmado como privado. Não torná-lo público.
 - A rota de serviço usa credencial administrativa e deve verificar a existência do asset por meio do cliente público/RLS antes de baixar o objeto.
 - O preview precisa usar URL assinada porque o conteúdo ainda não publicado não pode ser exposto pelo endpoint público.
 - A transformação Canvas melhora dimensões e formato, mas não substitui antivírus nem validação server-side.
