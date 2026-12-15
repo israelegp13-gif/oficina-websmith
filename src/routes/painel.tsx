@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { createWorkshop, getMyWorkshop } from "@/lib/workshop.functions";
 import { slugify } from "@/lib/site";
+import { Logo } from "@/components/brand/Logo";
 
 export const Route = createFileRoute("/painel")({
   head: () => ({ meta: [{ title: "Painel | WebSmith" }] }),
@@ -93,7 +94,7 @@ function Dashboard() {
     <main className="min-h-screen bg-muted/40">
       <header className="border-b border-border bg-background">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-          <Link to="/" className="font-semibold tracking-tight text-foreground">WebSmith</Link>
+          <Link to="/" aria-label="WebSmith — início"><Logo tone="dark" /></Link>
           <button onClick={onSignOut} className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground">Sair</button>
         </div>
       </header>
@@ -125,9 +126,9 @@ function Dashboard() {
               <label htmlFor="workshop-slug" className="block text-sm font-medium text-foreground">Endereço do seu site</label>
               <div className="mt-2 flex min-h-12 items-center rounded-lg border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
                 <input id="workshop-slug" required minLength={3} maxLength={50} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={slug} onChange={(event) => { setSlug(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")); setSlugEdited(true); }} placeholder="oficina-central" className="h-11 min-w-0 flex-1 rounded-l-lg bg-transparent px-3 text-sm outline-none" />
-                <span className="pr-3 text-xs text-muted-foreground">.websmith.com.br</span>
+                <span className="pr-3 text-xs text-muted-foreground">endereço do site</span>
               </div>
-              <p className="mt-1.5 text-xs text-muted-foreground">Use letras minúsculas, números e hífens. Você poderá ajustar esse endereço antes da publicação.</p>
+              <p className="mt-1.5 text-xs text-muted-foreground">Use letras minúsculas, números e hífens. O domínio final será confirmado antes da publicação.</p>
             </div>
             <button type="submit" disabled={saving || !name.trim() || !slug.trim()} className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-[#FF6B35] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#E65322] disabled:cursor-not-allowed disabled:opacity-60">
               {saving ? "Criando oficina..." : "Criar minha oficina"}
