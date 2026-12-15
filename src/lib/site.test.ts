@@ -6,6 +6,7 @@ import {
   slugSchema,
   whatsappLink,
   leadSchema,
+  templateIdSchema,
 } from "./site";
 
 describe("slug", () => {
@@ -61,4 +62,15 @@ describe("lead form", () => {
         website: "x",
       }).success,
     ).toBe(false));
+});
+
+describe("template selection", () => {
+  it("accepts the three supported templates", () => {
+    expect(templateIdSchema.safeParse("essencial").success).toBe(true);
+    expect(templateIdSchema.safeParse("profissional").success).toBe(true);
+    expect(templateIdSchema.safeParse("premium").success).toBe(true);
+  });
+  it("rejects unknown template identifiers", () => {
+    expect(templateIdSchema.safeParse("custom-html").success).toBe(false);
+  });
 });
