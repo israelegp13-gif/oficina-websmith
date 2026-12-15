@@ -8,7 +8,7 @@ Permitir que o proprietário personalize a presença digital da oficina com logo
 - Reutilizar o bucket privado `workshop-media` e a tabela `media_assets` existentes.
 - Não alterar migrations, schema, políticas RLS, arquivos gerados ou configuração do Lovable.
 - O tenant sempre vem da membership autenticada no servidor.
-- Processar o enquadramento no navegador usando Canvas: logo 1:1, capa 16:9, galeria 4:3; exportar WebP otimizado.
+- Processar o enquadramento no navegador usando Canvas: logotipo com proporção original preservada em canvas 2:1, capa 16:9, galeria 4:3; exportar WebP otimizado.
 - O upload final permanece limitado a 5 MB e validado por assinatura binária no servidor.
 - Gerar URLs assinadas para a prévia privada; a rota pública de mídia só entrega assets vinculados a oficinas publicadas.
 
