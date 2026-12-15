@@ -27,13 +27,13 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "AUTOSITES — Sua oficina merece estar na internet" },
+      { title: "WebSmith — Sua oficina merece estar na internet" },
       {
         name: "description",
         content:
           "Crie um site para sua oficina em poucos passos. Apresente seus serviços, mostre sua estrutura e facilite o contato de novos clientes pelo WhatsApp.",
       },
-      { property: "og:title", content: "AUTOSITES — Sua oficina merece estar na internet" },
+      { property: "og:title", content: "WebSmith — Sua oficina merece estar na internet" },
       {
         property: "og:description",
         content:
@@ -148,7 +148,7 @@ function Header() {
   return (
     <header className="relative bg-gra">
       <div className="mx-auto flex h-16 max-w-[1160px] items-center justify-between px-5 xl:px-0">
-        <a href="/" aria-label="AUTOSITES — início" className="rounded-sm">
+        <a href="/" aria-label="WebSmith — início" className="rounded-sm">
           <Logo />
         </a>
 
