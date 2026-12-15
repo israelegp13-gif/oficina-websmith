@@ -1,4 +1,4 @@
-# AUTOSITES — Manual de Marca
+# WebSmith — Manual de Marca
 **Versão 1.0 | Documento fundador**
 
 ## 1. Essência
@@ -94,7 +94,7 @@ Sombras discretas e funcionais. Priorizar hierarquia, espaçamento e contraste.
 Priorizar oficinas organizadas, mecânicos trabalhando, diagnósticos, veículos em manutenção e atendimento profissional. Usar iluminação controlada, contraste moderado e enquadramento profissional. Evitar imagens artificiais e fotos genéricas sem relação com a mensagem.
 
 ## 8. Três ambientes
-**Site institucional AUTOSITES:** converte visitantes em cadastros; apresenta proposta, demonstrações, benefícios, processo, modelos, planos, FAQ, CTA e rodapé legal.
+**Site institucional WebSmith:** converte visitantes em cadastros; apresenta proposta, demonstrações, benefícios, processo, modelos, planos, FAQ, CTA e rodapé legal.
 
 **Painel da oficina:** permite configurar e administrar o site; fundo claro, navegação grafite, destaques laranja, formulários objetivos e feedback claro.
 
@@ -120,8 +120,8 @@ Isolamento de dados, autenticação, permissões, validação de uploads, prote�
 ## 13. Manifesto
 Toda oficina tem uma história, uma especialidade e um trabalho que merece ser reconhecido. Em um mundo onde o cliente pesquisa antes de escolher, estar presente na internet deixou de ser um detalhe.
 
-O AUTOSITES aproxima o trabalho das oficinas das oportunidades do mundo digital. Sem complicação. Sem exigir conhecimento técnico.
+O WebSmith aproxima o trabalho das oficinas das oportunidades do mundo digital. Sem complicação. Sem exigir conhecimento técnico.
 
 **Sua oficina merece ser encontrada. Sua qualidade merece ser vista. Sua presença digital começa aqui.**
 
-**AUTOSITES — Sua oficina merece estar na internet.**
+**WebSmith — Sua oficina merece estar na internet.**

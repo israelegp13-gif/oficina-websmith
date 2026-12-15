@@ -27,13 +27,13 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "AUTOSITES — Sua oficina merece estar na internet" },
+      { title: "WebSmith — Sua oficina merece estar na internet" },
       {
         name: "description",
         content:
           "Crie um site para sua oficina em poucos passos. Apresente seus serviços, mostre sua estrutura e facilite o contato de novos clientes pelo WhatsApp.",
       },
-      { property: "og:title", content: "AUTOSITES — Sua oficina merece estar na internet" },
+      { property: "og:title", content: "WebSmith — Sua oficina merece estar na internet" },
       {
         property: "og:description",
         content:
@@ -92,21 +92,24 @@ const models: Model[] = [
     description: "Direto e informativo",
     image: essencialImage,
     alt: "Mesa branca com computador e plantas junto a persianas",
-    details: "Cabeçalho, apresentação, serviços, sobre, localização e contato em uma estrutura direta.",
+    details:
+      "Cabeçalho, apresentação, serviços, sobre, localização e contato em uma estrutura direta.",
   },
   {
     name: "Profissional",
     description: "Diferenciais e captação",
     image: profissionalImage,
     alt: "Monitor curvo sobre mesa branca com parede geométrica",
-    details: "Categorias, diferenciais, galeria e formulário de orçamento para apresentar e captar contatos.",
+    details:
+      "Categorias, diferenciais, galeria e formulário de orçamento para apresentar e captar contatos.",
   },
   {
     name: "Premium",
     description: "Composição editorial",
     image: premiumImage,
     alt: "Sala de reunião vazia com mesa longa e janelas amplas",
-    details: "Composição editorial, portfólio, equipe e opções avançadas, sempre com os dados reais da oficina.",
+    details:
+      "Composição editorial, portfólio, equipe e opções avançadas, sempre com os dados reais da oficina.",
   },
 ];
 
@@ -148,23 +151,36 @@ function Header() {
   return (
     <header className="relative bg-gra">
       <div className="mx-auto flex h-16 max-w-[1160px] items-center justify-between px-5 xl:px-0">
-        <a href="/" aria-label="AUTOSITES — início" className="rounded-sm">
+        <a href="/" aria-label="WebSmith — início" className="rounded-sm">
           <Logo />
         </a>
 
-        <nav aria-label="Navegação principal" className="hidden gap-8 text-[13px] text-primary-foreground/70 md:flex">
+        <nav
+          aria-label="Navegação principal"
+          className="hidden gap-8 text-[13px] text-primary-foreground/70 md:flex"
+        >
           {navigation.map((item) => (
-            <a key={item.href} href={item.href} className="rounded-sm transition-colors hover:text-primary-foreground">
+            <a
+              key={item.href}
+              href={item.href}
+              className="rounded-sm transition-colors hover:text-primary-foreground"
+            >
               {item.label}
             </a>
           ))}
         </nav>
 
         <div className="hidden items-center gap-5 md:flex">
-          <a href="#planos" className="rounded-sm text-[13px] font-medium text-primary-foreground/80 transition-colors hover:text-primary-foreground">
+          <a
+            href="#planos"
+            className="rounded-sm text-[13px] font-medium text-primary-foreground/80 transition-colors hover:text-primary-foreground"
+          >
             Entrar
           </a>
-          <a href="#planos" className="inline-flex h-9 items-center rounded-[8px] bg-ora px-4 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-ora-dark">
+          <a
+            href="#planos"
+            className="inline-flex h-9 items-center rounded-[8px] bg-ora px-4 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-ora-dark"
+          >
             Criar meu site
           </a>
         </div>
@@ -182,7 +198,11 @@ function Header() {
       </div>
 
       {menuOpen && (
-        <nav id="mobile-navigation" aria-label="Navegação para celular" className="border-t border-primary-foreground/10 bg-gra px-5 pb-6 pt-3 md:hidden">
+        <nav
+          id="mobile-navigation"
+          aria-label="Navegação para celular"
+          className="border-t border-primary-foreground/10 bg-gra px-5 pb-6 pt-3 md:hidden"
+        >
           <div className="mx-auto flex max-w-[1160px] flex-col gap-1">
             {navigation.map((item) => (
               <a
@@ -194,10 +214,18 @@ function Header() {
                 {item.label}
               </a>
             ))}
-            <a href="#planos" className="rounded-[8px] py-3 text-[15px] font-medium text-primary-foreground" onClick={() => setMenuOpen(false)}>
+            <a
+              href="#planos"
+              className="rounded-[8px] py-3 text-[15px] font-medium text-primary-foreground"
+              onClick={() => setMenuOpen(false)}
+            >
               Entrar
             </a>
-            <a href="#planos" className={`${primaryAction} mt-2`} onClick={() => setMenuOpen(false)}>
+            <a
+              href="#planos"
+              className={`${primaryAction} mt-2`}
+              onClick={() => setMenuOpen(false)}
+            >
               Criar meu site
             </a>
           </div>
@@ -232,8 +260,12 @@ function WorkshopPreview() {
             className="size-full object-cover"
           />
           <div className="absolute inset-0 flex flex-col justify-end bg-mid/60 p-5 sm:p-7">
-            <p className="text-[20px] font-bold text-primary-foreground sm:text-[22px]">Centro Automotivo Braga</p>
-            <p className="mt-1 text-[12px] text-primary-foreground/70">Revisão, freios e suspensão em Campinas</p>
+            <p className="text-[20px] font-bold text-primary-foreground sm:text-[22px]">
+              Centro Automotivo Braga
+            </p>
+            <p className="mt-1 text-[12px] text-primary-foreground/70">
+              Revisão, freios e suspensão em Campinas
+            </p>
           </div>
         </div>
         <div className="grid grid-cols-3 gap-2 p-3 sm:gap-3 sm:p-5">
@@ -252,12 +284,20 @@ function WorkshopPreview() {
 
       <div className="absolute right-0 top-20 hidden h-[350px] w-[180px] rounded-[28px] bg-gra p-2 shadow-[0_20px_50px_-15px_rgba(0,0,0,.7)] sm:block lg:right-2">
         <div className="flex size-full flex-col overflow-hidden rounded-[20px] bg-card">
-          <img src={workshopImage} alt="" width={1600} height={912} className="h-28 w-full object-cover" />
+          <img
+            src={workshopImage}
+            alt=""
+            width={1600}
+            height={912}
+            className="h-28 w-full object-cover"
+          />
           <div className="flex-1 p-3">
             <p className="text-[13px] font-bold leading-tight">Centro Automotivo Braga</p>
             <p className="mt-1 text-[10px] text-slate">Seg a sáb, 8h às 18h</p>
             <div className="mt-3 space-y-1.5">
-              <div className="rounded-[6px] border border-line px-2 py-1.5 text-[10px]">Revisão completa</div>
+              <div className="rounded-[6px] border border-line px-2 py-1.5 text-[10px]">
+                Revisão completa
+              </div>
               <div className="rounded-[6px] border border-line px-2 py-1.5 text-[10px]">Freios</div>
             </div>
           </div>
@@ -286,13 +326,17 @@ function Index() {
                 Sua oficina é profissional. Seu site também deveria ser.
               </h1>
               <p className="mt-6 text-[16px] leading-[1.6] text-primary-foreground/65">
-                Crie um site para sua oficina em poucos passos. Apresente seus serviços, mostre sua estrutura e facilite o contato de novos clientes pelo WhatsApp.
+                Crie um site para sua oficina em poucos passos. Apresente seus serviços, mostre sua
+                estrutura e facilite o contato de novos clientes pelo WhatsApp.
               </p>
               <div className="mt-9 flex flex-col gap-3 min-[420px]:flex-row">
                 <a href="#planos" className={primaryAction}>
                   Criar meu site
                 </a>
-                <a href="#modelos" className="inline-flex h-12 items-center justify-center rounded-[8px] border border-primary-foreground/25 px-6 text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/10">
+                <a
+                  href="#modelos"
+                  className="inline-flex h-12 items-center justify-center rounded-[8px] border border-primary-foreground/25 px-6 text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/10"
+                >
                   Conhecer os modelos
                 </a>
               </div>
@@ -320,10 +364,16 @@ function Index() {
                 <div
                   key={step.number}
                   className={`border-b border-line py-8 md:border-b-0 md:py-0 md:pt-8 ${
-                    index === 0 ? "md:pr-10" : index === 1 ? "md:border-l md:px-10" : "md:border-l md:pl-10"
+                    index === 0
+                      ? "md:pr-10"
+                      : index === 1
+                        ? "md:border-l md:px-10"
+                        : "md:border-l md:pl-10"
                   }`}
                 >
-                  <span className={`text-[56px] font-bold leading-none ${index === 0 ? "text-ora" : "text-mid"}`}>
+                  <span
+                    className={`text-[56px] font-bold leading-none ${index === 0 ? "text-ora" : "text-mid"}`}
+                  >
                     {step.number}
                   </span>
                   <p className="mt-5 text-[18px] font-semibold">{step.title}</p>
@@ -377,7 +427,8 @@ function Index() {
           <div className="mx-auto max-w-[1160px] px-5 py-16 lg:px-0 lg:py-24">
             <h2 className="text-[32px] font-bold tracking-[-0.01em]">Planos</h2>
             <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-slate">
-              Três propostas para diferentes necessidades de apresentação e captação. Preços, limites e benefícios serão definidos antes da integração de cobrança.
+              Três propostas para diferentes necessidades de apresentação e captação. Preços,
+              limites e benefícios serão definidos antes da integração de cobrança.
             </p>
             <div className="mt-10 grid gap-6 md:grid-cols-3">
               {plans.map((plan) => (
@@ -398,9 +449,15 @@ function Index() {
                 <details key={item.question} className="group border-b border-line">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-[16px] font-semibold marker:hidden">
                     {item.question}
-                    <ChevronDown size={18} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+                    <ChevronDown
+                      size={18}
+                      className="shrink-0 transition-transform group-open:rotate-180"
+                      aria-hidden="true"
+                    />
                   </summary>
-                  <p className="max-w-3xl pb-6 text-[14px] leading-relaxed text-slate">{item.answer}</p>
+                  <p className="max-w-3xl pb-6 text-[14px] leading-relaxed text-slate">
+                    {item.answer}
+                  </p>
                 </details>
               ))}
             </div>
@@ -419,7 +476,10 @@ function Index() {
         </div>
       </section>
 
-      <Dialog open={selectedModel !== null} onOpenChange={(open) => !open && setSelectedModel(null)}>
+      <Dialog
+        open={selectedModel !== null}
+        onOpenChange={(open) => !open && setSelectedModel(null)}
+      >
         <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto rounded-[16px] border-line bg-card p-4 sm:p-6">
           {selectedModel && (
             <>

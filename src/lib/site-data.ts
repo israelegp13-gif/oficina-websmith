@@ -1,6 +1,12 @@
 import type { Hour, TemplateId } from "./site";
 
-export type SiteService = { id: string; name: string; description: string | null; category: string | null; price_note: string | null };
+export type SiteService = {
+  id: string;
+  name: string;
+  description: string | null;
+  category: string | null;
+  price_note: string | null;
+};
 export type SiteImage = { url: string; alt: string | null };
 export type SiteData = {
   slug: string;

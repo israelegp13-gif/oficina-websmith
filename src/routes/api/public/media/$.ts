@@ -12,9 +12,17 @@ export const Route = createFileRoute("/api/public/media/$")({
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data, error } = await supabaseAdmin.storage.from("workshop-media").download(path);
         if (error || !data) return new Response("Not found", { status: 404 });
-        const type = path.endsWith(".png") ? "image/png" : path.endsWith(".webp") ? "image/webp" : "image/jpeg";
+        const type = path.endsWith(".png")
+          ? "image/png"
+          : path.endsWith(".webp")
+            ? "image/webp"
+            : "image/jpeg";
         return new Response(data, {
-          headers: { "content-type": type, "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" },
+          headers: {
+            "content-type": type,
+            "cache-control": "public, max-age=31536000, immutable",
+            "x-content-type-options": "nosniff",
+          },
         });
       },
     },
