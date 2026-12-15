@@ -29,7 +29,11 @@ Adotar Superpowers:
 Não alegar que testes, lint, typecheck, build, deploy ou publicação foram executados sem evidência.
 
 ## Emil Design Engineering
-Para tarefas de interface, seguir obrigatoriamente `docs/EMIL-DESIGN-ENGINEERING.md` e a skill instalada em `.agents/skills/emil-design-eng/SKILL.md` (fonte upstream de Emil Kowalski: https://github.com/emilkowalski/skills/tree/main/skills/emil-design-eng). A cópia instalada inclui a licença MIT em `.agents/skills/emil-design-eng/LICENSE`.
+Para tarefas de interface, aplicar em conjunto as duas skills instaladas:
+- **Frontend Design (Anthropic):** `.agents/skills/frontend-design/SKILL.md` — direção visual, identidade distinta, tipografia, composição, conteúdo e crítica de design. Fonte: https://github.com/anthropics/skills/tree/main/skills/frontend-design. Licença em `.agents/skills/frontend-design/LICENSE.txt`.
+- **Emil Design Engineering:** `.agents/skills/emil-design-eng/SKILL.md` — interação, microfeedback, motion, timing, acessibilidade e acabamento. Fonte: https://github.com/emilkowalski/skills/tree/main/skills/emil-design-eng. Licença em `.agents/skills/emil-design-eng/LICENSE`.
+
+Em caso de conflito, preservar a identidade aprovada do WebSmith, as necessidades dos usuários e os requisitos de acessibilidade. Frontend Design orienta a direção visual; Emil orienta a engenharia de interação e motion. Consulte também `docs/EMIL-DESIGN-ENGINEERING.md`.
 
 Não instalar dependências ou adicionar bibliotecas de animação apenas por preferência. Inspecionar a stack e componentes já disponíveis antes de escolher uma solução.
 
