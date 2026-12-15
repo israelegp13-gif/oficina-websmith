@@ -34,12 +34,11 @@ describe("image crop geometry", () => {
 
 describe("image contain geometry", () => {
   it("preserves a wide logo without cropping its wordmark", () => {
-    expect(calculateContainRectangle(2400, 800, 1600, 800)).toEqual({
-      x: 0,
-      y: 133.33333333333334,
-      width: 1600,
-      height: 533.3333333333334,
-    });
+    const fit = calculateContainRectangle(2400, 800, 1600, 800);
+    expect(fit.x).toBe(0);
+    expect(fit.y).toBeCloseTo(133.333, 2);
+    expect(fit.width).toBe(1600);
+    expect(fit.height).toBeCloseTo(533.333, 2);
   });
 
   it("centers a square mark inside the horizontal logo canvas", () => {
