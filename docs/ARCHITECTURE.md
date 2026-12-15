@@ -1,4 +1,4 @@
-# AUTOSITES — Arquitetura Técnica
+# WebSmith — Arquitetura Técnica
 **Proposta inicial — validar antes de implementar**
 
 ## Princípios
