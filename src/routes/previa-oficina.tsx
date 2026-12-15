@@ -53,8 +53,8 @@ function WorkshopSitePreviewPage() {
           hours: parseHours(workshop.hours),
           specialties: workshop.specialties ?? [],
           differentials: workshop.differentials ?? [],
-          logo_url: workshop.logo_url,
-          cover_url: workshop.cover_url,
+          logo_url: result.media.find((asset) => asset.kind === "logo")?.preview_url ?? null,
+          cover_url: result.media.find((asset) => asset.kind === "cover")?.preview_url ?? null,
           template: workshop.template,
           services: result.services
             .filter((service) => service.active)
@@ -67,7 +67,8 @@ function WorkshopSitePreviewPage() {
             })),
           gallery: result.media
             .filter((asset) => asset.kind === "gallery")
-            .map((asset) => ({ url: asset.url, alt: asset.alt })),
+            .map((asset) => ({ url: asset.preview_url ?? "", alt: asset.alt }))
+            .filter((image) => image.url.length > 0),
         };
         setSite(data);
         setSavedTemplate(data.template);

@@ -145,7 +145,16 @@ export function WorkshopPreview({ site, onTemplateChange, onSaveTemplate, saving
           {isPremium ? (
             <div className="font-sans text-[#17212B]">
               <header className="flex items-center justify-between border-b border-[#E7E5E4] px-6 py-5 sm:px-10">
-                <span className="text-lg font-bold tracking-tight">{site.name}</span>
+                <div className="flex min-w-0 items-center gap-3">
+                  {site.logo_url ? (
+                    <img
+                      src={site.logo_url}
+                      alt={`Logo de ${site.name}`}
+                      className="h-10 max-w-[144px] rounded-lg object-contain"
+                    />
+                  ) : null}
+                  <span className="truncate text-lg font-bold tracking-tight">{site.name}</span>
+                </div>
                 <span className="text-xs text-[#64748B]">Oficina especializada</span>
               </header>
               <section className="grid md:grid-cols-[1.05fr_.95fr]">
@@ -185,7 +194,7 @@ export function WorkshopPreview({ site, onTemplateChange, onSaveTemplate, saving
                     <img
                       src={site.logo_url}
                       alt={`Logo de ${site.name}`}
-                      className="h-10 w-10 rounded-lg bg-white object-contain"
+                      className="h-10 max-w-[144px] rounded-lg bg-white object-contain"
                     />
                   ) : (
                     <Wrench className="h-7 w-7 text-[#FF6B35]" />
@@ -235,7 +244,7 @@ export function WorkshopPreview({ site, onTemplateChange, onSaveTemplate, saving
                     <img
                       src={site.logo_url}
                       alt={`Logo de ${site.name}`}
-                      className="h-9 w-9 rounded-md object-contain"
+                      className="h-10 max-w-[144px] rounded-md object-contain"
                     />
                   ) : (
                     <Wrench className="h-6 w-6 text-[#FF6B35]" />

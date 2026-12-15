@@ -57,9 +57,9 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
         .order("position", { ascending: true }),
       context.supabase
         .from("media_assets")
-        .select("url, alt, kind")
+        .select("id, path, url, alt, kind")
         .eq("workshop_id", membership.workshop_id)
-        .order("created_at", { ascending: true }),
+        .order("created_at", { ascending: false }),
     ]);
 
     if (workshopResult.error || servicesResult.error || mediaResult.error) {
@@ -72,10 +72,22 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
       throw new Error("Não foi possível carregar a configuração da oficina.");
     }
     if (!workshopResult.data) throw new Error("Oficina não encontrada.");
+    const media = await Promise.all(
+      (mediaResult.data ?? []).map(async (asset) => {
+        const { data: signed, error: signedError } = await context.supabase.storage
+          .from("workshop-media")
+          .createSignedUrl(asset.path, 15 * 60);
+        if (signedError) {
+          console.error("getWorkshopSetup media preview", signedError.message);
+        }
+        return { ...asset, preview_url: signed?.signedUrl ?? null };
+      }),
+    );
+
     return {
       workshop: workshopResult.data,
       services: servicesResult.data ?? [],
-      media: mediaResult.data ?? [],
+      media,
       role: membership.role,
     };
   });
