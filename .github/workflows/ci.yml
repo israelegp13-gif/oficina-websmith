@@ -41,10 +41,13 @@ jobs:
         run: bun run lint
 
       - name: Run tests
+        if: ${{ !cancelled() }}
         run: bun run test
 
       - name: Type-check
+        if: ${{ !cancelled() }}
         run: bun run typecheck
 
       - name: Build
+        if: ${{ !cancelled() }}
         run: bun run build
