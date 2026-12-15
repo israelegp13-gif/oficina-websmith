@@ -39,7 +39,7 @@ export const getMyWorkshop = createServerFn({ method: "GET" })
 
 export const createWorkshop = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => createWorkshopSchema.parse(data))
+  .validator((data) => createWorkshopSchema.parse(data))
   .handler(async ({ data, context }) => {
     const name = data.name.trim();
     const slug = data.slug.trim().toLowerCase();
