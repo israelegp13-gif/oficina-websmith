@@ -820,7 +820,12 @@ function WorkshopOnboarding() {
               <span className="text-xs text-[#64748B]">Você pode sair e continuar depois.</span>
             )}
             {step === 4 && (
-              <Button type="button" variant="outline" disabled={saving} onClick={() => void onPreview()}>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={saving}
+                onClick={() => void onPreview()}
+              >
                 <Eye className="h-4 w-4" /> Ver prévia do site
               </Button>
             )}

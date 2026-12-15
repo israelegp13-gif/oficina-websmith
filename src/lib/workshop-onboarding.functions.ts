@@ -65,7 +65,9 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
     if (workshopResult.error || servicesResult.error || mediaResult.error) {
       console.error(
         "getWorkshopSetup",
-        workshopResult.error?.message ?? servicesResult.error?.message ?? mediaResult.error?.message,
+        workshopResult.error?.message ??
+          servicesResult.error?.message ??
+          mediaResult.error?.message,
       );
       throw new Error("Não foi possível carregar a configuração da oficina.");
     }
@@ -195,7 +197,6 @@ export const finishWorkshopOnboarding = createServerFn({ method: "POST" })
     }
     return { ok: true as const };
   });
-
 
 export const saveWorkshopTemplate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
