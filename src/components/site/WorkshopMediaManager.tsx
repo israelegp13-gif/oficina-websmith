@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { ImagePlus, RefreshCw, Trash2, Upload, X } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
@@ -125,17 +125,17 @@ export function WorkshopMediaManager({ assets, onAssetsChange }: Props) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const sourcePreview = useMemo(
-    () => (selectedFile ? URL.createObjectURL(selectedFile) : null),
-    [selectedFile],
-  );
+  const [sourcePreview, setSourcePreview] = useState<string | null>(null);
 
-  useEffect(
-    () => () => {
-      if (sourcePreview) URL.revokeObjectURL(sourcePreview);
-    },
-    [sourcePreview],
-  );
+  useEffect(() => {
+    if (!selectedFile) {
+      setSourcePreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(selectedFile);
+    setSourcePreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [selectedFile]);
 
   const logo = assets.find((asset) => asset.kind === "logo");
   const cover = assets.find((asset) => asset.kind === "cover");
@@ -146,7 +146,7 @@ export function WorkshopMediaManager({ assets, onAssetsChange }: Props) {
     inputRef.current?.click();
   }
 
-  function onFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+  function onFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = "";
     if (!file || !pendingKind) return;
