@@ -71,7 +71,7 @@ npm run preview
 - `package.json`: dependências e scripts.
 
 ## Ambiente e segredos
-Crie arquivos locais a partir de um exemplo seguro quando disponível. Arquivos `.env*` são ignorados pelo Git, exceto `.env.example`. Nunca inclua tokens, senhas, chaves privadas ou credenciais em commits. Segredos do Lovable devem permanecer em Project Settings → Secrets.
+Para desenvolvimento local, copie `.env.example` para `.env` e preencha os valores a partir das configurações do projeto. Arquivos `.env*` são ignorados pelo Git, exceto `.env.example`. `SUPABASE_SERVICE_ROLE_KEY`, `LOVABLE_CRON_SECRET` e `LOVABLE_DB_MIGRATION_URL` são valores exclusivamente de servidor/ferramentas: nunca use prefixo `VITE_` nem os exponha no navegador. Nunca inclua valores reais em commits; segredos de produção devem permanecer em Project Settings → Secrets.
 
 ## Stack observada
 - TanStack Start
