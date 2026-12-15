@@ -77,7 +77,7 @@ jobs:
 
   quality:
     name: Quality checks
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     env:
       VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
