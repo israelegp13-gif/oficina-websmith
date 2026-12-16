@@ -11,7 +11,11 @@ export function isIdentityEvent(event: AuthChangeEvent) {
 }
 
 export function canResetPassword(userId: string | null, hash: string, recoveryUser: string | null) {
-  return Boolean(userId && (new URLSearchParams(hash.replace(/^#/, "")).get("type") === "recovery" || recoveryUser === userId));
+  return Boolean(
+    userId &&
+    (new URLSearchParams(hash.replace(/^#/, "")).get("type") === "recovery" ||
+      recoveryUser === userId),
+  );
 }
 
 // Client-only route checks: the server validates every private request separately.

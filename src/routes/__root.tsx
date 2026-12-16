@@ -135,25 +135,42 @@ function RootComponent() {
   const router = useRouter();
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY" && session) {
-        try { sessionStorage.setItem(RECOVERY_SESSION_KEY, session.user.id); } catch { /* storage blocked */ }
-        queueMicrotask(() => { void router.navigate({ to: "/redefinir-senha", replace: true }); });
-        return;
-      }
-      if (!isIdentityEvent(event)) return;
-      // Never await SDK calls inside its auth callback (session lock).
-      queueMicrotask(() => {
-        if (event === "SIGNED_OUT") {
-          try { sessionStorage.removeItem(RECOVERY_SESSION_KEY); } catch { /* storage blocked */ }
-          void queryClient.cancelQueries().then(() => queryClient.clear());
-        } else {
-          void queryClient.invalidateQueries();
+    // O cliente Supabase é criado sob demanda e lança se a URL/chave pública ainda não estiverem
+    // disponíveis. A landing page não depende de sessão, então tolera a falha e segue sem listener.
+    let subscription: { unsubscribe: () => void } | undefined;
+    try {
+      subscription = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === "PASSWORD_RECOVERY" && session) {
+          try {
+            sessionStorage.setItem(RECOVERY_SESSION_KEY, session.user.id);
+          } catch {
+            /* storage blocked */
+          }
+          queueMicrotask(() => {
+            void router.navigate({ to: "/redefinir-senha", replace: true });
+          });
+          return;
         }
-        void router.invalidate();
-      });
-    });
-    return () => subscription.unsubscribe();
+        if (!isIdentityEvent(event)) return;
+        // Never await SDK calls inside its auth callback (session lock).
+        queueMicrotask(() => {
+          if (event === "SIGNED_OUT") {
+            try {
+              sessionStorage.removeItem(RECOVERY_SESSION_KEY);
+            } catch {
+              /* storage blocked */
+            }
+            void queryClient.cancelQueries().then(() => queryClient.clear());
+          } else {
+            void queryClient.invalidateQueries();
+          }
+          void router.invalidate();
+        });
+      }).data.subscription;
+    } catch (error) {
+      console.warn("[auth] Supabase indisponível nesta carga; seguindo sem sessão.", error);
+    }
+    return () => subscription?.unsubscribe();
   }, [queryClient, router]);
 
   return (

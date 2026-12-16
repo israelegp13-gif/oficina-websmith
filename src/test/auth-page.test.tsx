@@ -5,11 +5,17 @@ import { RECOVERY_SESSION_KEY } from "@/lib/auth-session";
 
 const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
-  auth: { getSession: vi.fn(), signUp: vi.fn(), signInWithPassword: vi.fn(), resetPasswordForEmail: vi.fn(), updateUser: vi.fn() },
+  auth: {
+    getSession: vi.fn(),
+    signUp: vi.fn(),
+    signInWithPassword: vi.fn(),
+    resetPasswordForEmail: vi.fn(),
+    updateUser: vi.fn(),
+  },
 }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: mocks.auth } }));
 vi.mock("@tanstack/react-router", async (original) => ({
-  ...await original<typeof import("@tanstack/react-router")>(),
+  ...(await original<typeof import("@tanstack/react-router")>()),
   useNavigate: () => mocks.navigate,
   Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
 }));
@@ -34,7 +40,9 @@ describe("Autenticação por e-mail", () => {
     credentials();
     fireEvent.submit(screen.getByRole("button", { name: "Criar conta" }).closest("form")!);
     expect(await screen.findByRole("status")).toHaveTextContent("Verifique sua caixa de entrada");
-    expect(mocks.auth.signUp).toHaveBeenCalledWith(expect.objectContaining({ email: "owner@example.com" }));
+    expect(mocks.auth.signUp).toHaveBeenCalledWith(
+      expect.objectContaining({ email: "owner@example.com" }),
+    );
     expect(mocks.navigate).not.toHaveBeenCalled();
   });
   it("login com senha segue para o painel sem manter o formulário no histórico", async () => {
@@ -42,13 +50,23 @@ describe("Autenticação por e-mail", () => {
     render(<AuthPage mode="login" />);
     credentials();
     fireEvent.submit(screen.getByRole("button", { name: "Entrar" }).closest("form")!);
-    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/painel", replace: true }));
-    expect(mocks.auth.signInWithPassword).toHaveBeenCalledWith({ email: "owner@example.com", password: "test-password" });
+    await waitFor(() =>
+      expect(mocks.navigate).toHaveBeenCalledWith({ to: "/painel", replace: true }),
+    );
+    expect(mocks.auth.signInWithPassword).toHaveBeenCalledWith({
+      email: "owner@example.com",
+      password: "test-password",
+    });
   });
   it("sessão restaurada dispensa novo login", async () => {
-    mocks.auth.getSession.mockResolvedValue({ data: { session: { user: { id: "owner" } } }, error: null });
+    mocks.auth.getSession.mockResolvedValue({
+      data: { session: { user: { id: "owner" } } },
+      error: null,
+    });
     render(<AuthPage mode="login" />);
-    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/painel", replace: true }));
+    await waitFor(() =>
+      expect(mocks.navigate).toHaveBeenCalledWith({ to: "/painel", replace: true }),
+    );
     expect(mocks.auth.signInWithPassword).not.toHaveBeenCalled();
   });
   it("recuperação aponta para a página pública de redefinição", async () => {
@@ -57,24 +75,39 @@ describe("Autenticação por e-mail", () => {
     fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "owner@example.com" } });
     fireEvent.submit(screen.getByRole("button", { name: "Enviar link" }).closest("form")!);
     expect(await screen.findByRole("status")).toHaveTextContent("Se existir uma conta");
-    expect(mocks.auth.resetPasswordForEmail).toHaveBeenCalledWith("owner@example.com", { redirectTo: `${window.location.origin}/redefinir-senha` });
+    expect(mocks.auth.resetPasswordForEmail).toHaveBeenCalledWith("owner@example.com", {
+      redirectTo: `${window.location.origin}/redefinir-senha`,
+    });
   });
   it("link inválido não permite alterar senha", async () => {
     render(<AuthPage mode="reset" />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("Link de recuperação inválido ou expirado");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Link de recuperação inválido ou expirado",
+    );
     expect(screen.getByRole("button", { name: "Salvar nova senha" })).toBeDisabled();
     expect(mocks.auth.updateUser).not.toHaveBeenCalled();
   });
   it("recuperação válida altera senha sem exigir a senha antiga", async () => {
-    mocks.auth.getSession.mockResolvedValue({ data: { session: { user: { id: "owner" } } }, error: null });
+    mocks.auth.getSession.mockResolvedValue({
+      data: { session: { user: { id: "owner" } } },
+      error: null,
+    });
     mocks.auth.updateUser.mockResolvedValue({ error: null });
     sessionStorage.setItem(RECOVERY_SESSION_KEY, "owner");
     render(<AuthPage mode="reset" />);
-    await waitFor(() => expect(screen.getByRole("button", { name: "Salvar nova senha" })).toBeEnabled());
-    fireEvent.change(screen.getByLabelText("Nova senha"), { target: { value: "new-test-password" } });
-    fireEvent.change(screen.getByLabelText("Confirme a nova senha"), { target: { value: "new-test-password" } });
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Salvar nova senha" })).toBeEnabled(),
+    );
+    fireEvent.change(screen.getByLabelText("Nova senha"), {
+      target: { value: "new-test-password" },
+    });
+    fireEvent.change(screen.getByLabelText("Confirme a nova senha"), {
+      target: { value: "new-test-password" },
+    });
     fireEvent.submit(screen.getByRole("button", { name: "Salvar nova senha" }).closest("form")!);
-    await waitFor(() => expect(mocks.auth.updateUser).toHaveBeenCalledWith({ password: "new-test-password" }));
+    await waitFor(() =>
+      expect(mocks.auth.updateUser).toHaveBeenCalledWith({ password: "new-test-password" }),
+    );
     expect(sessionStorage.getItem(RECOVERY_SESSION_KEY)).toBeNull();
   });
 });

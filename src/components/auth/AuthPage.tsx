@@ -48,26 +48,39 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     let active = true;
     // Capture before the SDK consumes and removes the recovery hash.
     const hash = window.location.hash;
-    void supabase.auth.getSession().then(async ({ data, error: sessionError }) => {
-      if (!active) return;
-      if (sessionError) throw sessionError;
-      if (mode === "reset") {
-        let recoveryUser: string | null = null;
-        try { recoveryUser = sessionStorage.getItem(RECOVERY_SESSION_KEY); } catch { /* storage blocked */ }
-        const ready = canResetPassword(data.session?.user.id ?? null, hash, recoveryUser);
-        setRecoveryReady(ready);
-        if (ready && data.session) {
-          try { sessionStorage.setItem(RECOVERY_SESSION_KEY, data.session.user.id); } catch { /* link still works */ }
-        } else {
-          setError("Link de recuperação inválido ou expirado. Solicite um novo link.");
+    void supabase.auth
+      .getSession()
+      .then(async ({ data, error: sessionError }) => {
+        if (!active) return;
+        if (sessionError) throw sessionError;
+        if (mode === "reset") {
+          let recoveryUser: string | null = null;
+          try {
+            recoveryUser = sessionStorage.getItem(RECOVERY_SESSION_KEY);
+          } catch {
+            /* storage blocked */
+          }
+          const ready = canResetPassword(data.session?.user.id ?? null, hash, recoveryUser);
+          setRecoveryReady(ready);
+          if (ready && data.session) {
+            try {
+              sessionStorage.setItem(RECOVERY_SESSION_KEY, data.session.user.id);
+            } catch {
+              /* link still works */
+            }
+          } else {
+            setError("Link de recuperação inválido ou expirado. Solicite um novo link.");
+          }
+        } else if (data.session) {
+          await navigate({ to: "/painel", replace: true });
         }
-      } else if (data.session) {
-        await navigate({ to: "/painel", replace: true });
-      }
-    }).catch(() => {
-      if (active) setError("Não foi possível verificar sua sessão. Tente novamente.");
-    });
-    return () => { active = false; };
+      })
+      .catch(() => {
+        if (active) setError("Não foi possível verificar sua sessão. Tente novamente.");
+      });
+    return () => {
+      active = false;
+    };
   }, [mode, navigate]);
 
   async function onGoogleSignIn() {
@@ -151,7 +164,11 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       } else {
         const { error: authError } = await supabase.auth.updateUser({ password });
         if (authError) throw authError;
-        try { sessionStorage.removeItem(RECOVERY_SESSION_KEY); } catch { /* storage blocked */ }
+        try {
+          sessionStorage.removeItem(RECOVERY_SESSION_KEY);
+        } catch {
+          /* storage blocked */
+        }
         setSuccess("Senha atualizada. Você já pode acessar sua conta.");
         await navigate({ to: "/painel", replace: true });
       }
@@ -298,7 +315,10 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
 
         <div className="mt-6 flex flex-col gap-3 text-sm text-muted-foreground">
           {mode === "reset" && !recoveryReady && (
-            <Link className="font-medium text-foreground underline-offset-4 hover:underline" to="/recuperar-senha">
+            <Link
+              className="font-medium text-foreground underline-offset-4 hover:underline"
+              to="/recuperar-senha"
+            >
               Solicitar novo link
             </Link>
           )}
