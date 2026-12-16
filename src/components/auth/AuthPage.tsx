@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
 import { Logo } from "@/components/brand/Logo";
 
 type AuthMode = "login" | "signup" | "recover" | "reset";
@@ -46,19 +47,21 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     setSuccess("");
     setBusy(true);
     try {
-      const { error: authError } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: `${window.location.origin}/painel`,
-        },
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: `${window.location.origin}/painel`,
       });
-      if (authError) throw authError;
+      if (result.error) throw result.error;
+      // Quando há redirecionamento, o navegador segue para o Google e esta tela é descarregada.
+      if (result.redirected) return;
+      // Sem redirecionamento: a sessão já foi gravada, então segue direto para o painel.
+      await navigate({ to: "/painel" });
     } catch (cause) {
       setError(
         cause instanceof Error
           ? cause.message
           : "Não foi possível continuar com o Google. Tente novamente.",
       );
+    } finally {
       setBusy(false);
     }
   }
