@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
+import { canResetPassword, RECOVERY_SESSION_KEY, signInWithGoogle } from "@/lib/auth-session";
 import { Logo } from "@/components/brand/Logo";
 
 type AuthMode = "login" | "signup" | "recover" | "reset";
@@ -41,20 +41,43 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [recoveryReady, setRecoveryReady] = useState(false);
+
+  useEffect(() => {
+    if (mode === "recover") return;
+    let active = true;
+    // Capture before the SDK consumes and removes the recovery hash.
+    const hash = window.location.hash;
+    void supabase.auth.getSession().then(async ({ data, error: sessionError }) => {
+      if (!active) return;
+      if (sessionError) throw sessionError;
+      if (mode === "reset") {
+        let recoveryUser: string | null = null;
+        try { recoveryUser = sessionStorage.getItem(RECOVERY_SESSION_KEY); } catch { /* storage blocked */ }
+        const ready = canResetPassword(data.session?.user.id ?? null, hash, recoveryUser);
+        setRecoveryReady(ready);
+        if (ready && data.session) {
+          try { sessionStorage.setItem(RECOVERY_SESSION_KEY, data.session.user.id); } catch { /* link still works */ }
+        } else {
+          setError("Link de recuperação inválido ou expirado. Solicite um novo link.");
+        }
+      } else if (data.session) {
+        await navigate({ to: "/painel", replace: true });
+      }
+    }).catch(() => {
+      if (active) setError("Não foi possível verificar sua sessão. Tente novamente.");
+    });
+    return () => { active = false; };
+  }, [mode, navigate]);
 
   async function onGoogleSignIn() {
     setError("");
     setSuccess("");
     setBusy(true);
     try {
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: `${window.location.origin}/painel`,
-      });
-      if (result.error) throw result.error;
-      // Quando há redirecionamento, o navegador segue para o Google e esta tela é descarregada.
-      if (result.redirected) return;
-      // Sem redirecionamento: a sessão já foi gravada, então segue direto para o painel.
-      await navigate({ to: "/painel" });
+      const signedIn = await signInWithGoogle(window.location.origin);
+      if (!signedIn) return;
+      await navigate({ to: "/painel", replace: true });
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -70,6 +93,11 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     event.preventDefault();
     setError("");
     setSuccess("");
+
+    if (mode === "reset" && !recoveryReady) {
+      setError("Link de recuperação inválido ou expirado. Solicite um novo link.");
+      return;
+    }
 
     const normalizedEmail = email.trim().toLowerCase();
     if (mode !== "reset" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
@@ -99,7 +127,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         });
         if (authError) throw authError;
         if (data.session) {
-          await navigate({ to: "/painel" });
+          await navigate({ to: "/painel", replace: true });
         } else {
           setSuccess(
             "Conta criada. Verifique sua caixa de entrada para confirmar o e-mail antes de entrar.",
@@ -111,7 +139,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           password,
         });
         if (authError) throw authError;
-        await navigate({ to: "/painel" });
+        await navigate({ to: "/painel", replace: true });
       } else if (mode === "recover") {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
           redirectTo: `${window.location.origin}/redefinir-senha`,
@@ -123,8 +151,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       } else {
         const { error: authError } = await supabase.auth.updateUser({ password });
         if (authError) throw authError;
+        try { sessionStorage.removeItem(RECOVERY_SESSION_KEY); } catch { /* storage blocked */ }
         setSuccess("Senha atualizada. Você já pode acessar sua conta.");
-        window.setTimeout(() => navigate({ to: "/painel" }), 700);
+        await navigate({ to: "/painel", replace: true });
       }
     } catch (cause) {
       const message =
@@ -260,7 +289,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           )}
           <button
             type="submit"
-            disabled={busy}
+            disabled={busy || (mode === "reset" && !recoveryReady)}
             className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-[#FF6B35] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#E65322] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {busy ? "Aguarde..." : current.submit}
@@ -268,6 +297,11 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         </form>
 
         <div className="mt-6 flex flex-col gap-3 text-sm text-muted-foreground">
+          {mode === "reset" && !recoveryReady && (
+            <Link className="font-medium text-foreground underline-offset-4 hover:underline" to="/recuperar-senha">
+              Solicitar novo link
+            </Link>
+          )}
           {mode === "login" && (
             <>
               <Link

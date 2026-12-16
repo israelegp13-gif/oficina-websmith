@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
-import { supabase } from "@/integrations/supabase/client";
+import { requireAuthenticatedUser } from "@/lib/auth-session";
 import { defaultHours, parseHours, TEMPLATES, WEEKDAYS, type Hour } from "@/lib/site";
 import {
   finishWorkshopOnboarding,
@@ -21,6 +21,8 @@ import {
 } from "@/lib/workshop-onboarding.functions";
 
 export const Route = createFileRoute("/configurar-oficina")({
+  ssr: false,
+  beforeLoad: requireAuthenticatedUser,
   head: () => ({ meta: [{ title: "Configurar oficina | WebSmith" }] }),
   component: WorkshopOnboarding,
 });
@@ -111,15 +113,7 @@ function WorkshopOnboarding() {
 
   useEffect(() => {
     let active = true;
-    const subscription = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session && active) void navigate({ to: "/entrar" });
-    }).data.subscription;
-    void supabase.auth.getSession().then(async ({ data }) => {
-      if (!active) return;
-      if (!data.session) {
-        await navigate({ to: "/entrar" });
-        return;
-      }
+    void (async () => {
       try {
         const result = await loadSetup();
         if (!active) return;
@@ -155,10 +149,9 @@ function WorkshopOnboarding() {
       } finally {
         if (active) setLoading(false);
       }
-    });
+    })();
     return () => {
       active = false;
-      subscription.unsubscribe();
     };
   }, [loadSetup, navigate]);
 

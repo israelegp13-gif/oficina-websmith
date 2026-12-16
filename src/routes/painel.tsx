@@ -1,12 +1,15 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { supabase } from "@/integrations/supabase/client";
 import { createWorkshop, getMyWorkshop } from "@/lib/workshop.functions";
 import { slugify } from "@/lib/site";
 import { Logo } from "@/components/brand/Logo";
+import { useQueryClient } from "@tanstack/react-query";
+import { requireAuthenticatedUser, signOutSafely } from "@/lib/auth-session";
 
 export const Route = createFileRoute("/painel")({
+  ssr: false,
+  beforeLoad: requireAuthenticatedUser,
   head: () => ({ meta: [{ title: "Painel | WebSmith" }] }),
   component: Dashboard,
 });
@@ -22,6 +25,7 @@ type Workshop = {
 
 function Dashboard() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const loadWorkshop = useServerFn(getMyWorkshop);
   const saveWorkshop = useServerFn(createWorkshop);
   const [loading, setLoading] = useState(true);
@@ -34,16 +38,7 @@ function Dashboard() {
 
   useEffect(() => {
     let active = true;
-    const subscription = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session && active) void navigate({ to: "/entrar" });
-    }).data.subscription;
-
-    void supabase.auth.getSession().then(async ({ data, error: sessionError }) => {
-      if (!active) return;
-      if (sessionError || !data.session) {
-        await navigate({ to: "/entrar" });
-        return;
-      }
+    void (async () => {
       try {
         const result = await loadWorkshop();
         if (active) setWorkshop(result.workshop as Workshop | null);
@@ -55,11 +50,10 @@ function Dashboard() {
       } finally {
         if (active) setLoading(false);
       }
-    });
+    })();
 
     return () => {
       active = false;
-      subscription.unsubscribe();
     };
   }, [loadWorkshop, navigate]);
 
@@ -87,8 +81,12 @@ function Dashboard() {
   }
 
   async function onSignOut() {
-    await supabase.auth.signOut();
-    await navigate({ to: "/" });
+    try {
+      await signOutSafely(queryClient);
+      await navigate({ to: "/entrar", replace: true });
+    } catch {
+      setError("Não foi possível sair da conta. Tente novamente.");
+    }
   }
 
   if (loading) {

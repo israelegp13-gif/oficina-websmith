@@ -8,8 +8,11 @@ import { Button } from "@/components/ui/button";
 import { getWorkshopSetup, saveWorkshopTemplate } from "@/lib/workshop-onboarding.functions";
 import { parseHours, type TemplateId } from "@/lib/site";
 import type { SiteData } from "@/lib/site-data";
+import { requireAuthenticatedUser } from "@/lib/auth-session";
 
 export const Route = createFileRoute("/previa-oficina")({
+  ssr: false,
+  beforeLoad: requireAuthenticatedUser,
   head: () => ({
     meta: [
       { title: "Prévia do site | WebSmith" },

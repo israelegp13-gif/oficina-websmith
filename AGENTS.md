@@ -63,6 +63,7 @@ Não instalar dependências ou adicionar bibliotecas de animação apenas por pr
 - Testar telas pequenas e grandes.
 
 ## Qualidade
+- Keep existing private URLs client-only with a shared pre-render verified-user check; bearer middleware remains authoritative for server access because browser sessions are unavailable to SSR.
 - TypeScript estrito quando possível.
 - Evitar `any` sem justificativa.
 - Testar regras de negócio e permissões.

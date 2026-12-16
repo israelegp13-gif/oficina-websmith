@@ -12,6 +12,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { supabase } from "@/integrations/supabase/client";
+import { isIdentityEvent, RECOVERY_SESSION_KEY } from "@/lib/auth-session";
 
 function NotFoundComponent() {
   return (
@@ -130,6 +132,29 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY" && session) {
+        try { sessionStorage.setItem(RECOVERY_SESSION_KEY, session.user.id); } catch { /* storage blocked */ }
+        queueMicrotask(() => { void router.navigate({ to: "/redefinir-senha", replace: true }); });
+        return;
+      }
+      if (!isIdentityEvent(event)) return;
+      // Never await SDK calls inside its auth callback (session lock).
+      queueMicrotask(() => {
+        if (event === "SIGNED_OUT") {
+          try { sessionStorage.removeItem(RECOVERY_SESSION_KEY); } catch { /* storage blocked */ }
+          void queryClient.cancelQueries().then(() => queryClient.clear());
+        } else {
+          void queryClient.invalidateQueries();
+        }
+        void router.invalidate();
+      });
+    });
+    return () => subscription.unsubscribe();
+  }, [queryClient, router]);
 
   return (
     <QueryClientProvider client={queryClient}>
