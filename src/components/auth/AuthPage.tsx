@@ -48,8 +48,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     let active = true;
     // Capture before the SDK consumes and removes the recovery hash.
     const hash = window.location.hash;
-    void supabase.auth
-      .getSession()
+    // Promise.resolve().then: um throw síncrono do cliente (sem credenciais) vira rejeição tratada abaixo.
+    void Promise.resolve()
+      .then(() => supabase.auth.getSession())
       .then(async ({ data, error: sessionError }) => {
         if (!active) return;
         if (sessionError) throw sessionError;
