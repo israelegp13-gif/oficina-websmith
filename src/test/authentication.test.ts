@@ -1,14 +1,23 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
 import { brokeredPreviewStorage } from "@/integrations/supabase/previewAuthStorage";
-import { isIdentityEvent, canResetPassword, signOutSafely, requireAuthenticatedUser, signInWithGoogle } from "@/lib/auth-session";
+import {
+  isIdentityEvent,
+  canResetPassword,
+  signOutSafely,
+  requireAuthenticatedUser,
+  signInWithGoogle,
+} from "@/lib/auth-session";
 
 const auth = vi.hoisted(() => ({ getUser: vi.fn(), getSession: vi.fn(), signOut: vi.fn() }));
 const google = vi.hoisted(() => vi.fn());
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth } }));
 vi.mock("@/integrations/lovable", () => ({ lovable: { auth: { signInWithOAuth: google } } }));
 
-beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); });
+beforeEach(() => {
+  vi.clearAllMocks();
+  localStorage.clear();
+});
 
 describe("Sessão persistente", () => {
   it("restaura a sessão ao recriar o armazenamento e a remove no logout", async () => {
@@ -41,10 +50,18 @@ describe("Proteção e logout", () => {
     const client = new QueryClient();
     client.setQueryData(["private"], "private-data");
     const order: string[] = [];
-    vi.spyOn(client, "cancelQueries").mockImplementation(async () => { order.push("cancel"); });
+    vi.spyOn(client, "cancelQueries").mockImplementation(async () => {
+      order.push("cancel");
+    });
     const clear = client.clear.bind(client);
-    vi.spyOn(client, "clear").mockImplementation(() => { order.push("clear"); clear(); });
-    auth.signOut.mockImplementation(async () => { order.push("signOut"); return { error: null }; });
+    vi.spyOn(client, "clear").mockImplementation(() => {
+      order.push("clear");
+      clear();
+    });
+    auth.signOut.mockImplementation(async () => {
+      order.push("signOut");
+      return { error: null };
+    });
     await signOutSafely(client);
     expect(order).toEqual(["cancel", "clear", "signOut"]);
     expect(client.getQueryData(["private"])).toBeUndefined();
@@ -67,17 +84,24 @@ describe("Google", () => {
   it("retorna por página pública e não navega antes da sessão", async () => {
     google.mockResolvedValue({ redirected: true });
     expect(await signInWithGoogle("https://autosites.lovable.app")).toBe(false);
-    expect(google).toHaveBeenCalledWith("google", { redirect_uri: "https://autosites.lovable.app/entrar" });
+    expect(google).toHaveBeenCalledWith("google", {
+      redirect_uri: "https://autosites.lovable.app/entrar",
+    });
     expect(auth.getSession).not.toHaveBeenCalled();
   });
   it("confirma a sessão criada pelo helper antes de liberar o painel", async () => {
     google.mockResolvedValue({ redirected: false });
-    auth.getSession.mockResolvedValue({ data: { session: { user: { id: "owner" } } }, error: null });
+    auth.getSession.mockResolvedValue({
+      data: { session: { user: { id: "owner" } } },
+      error: null,
+    });
     expect(await signInWithGoogle("https://autosites.lovable.app")).toBe(true);
   });
   it("não trata retorno sem sessão como login concluído", async () => {
     google.mockResolvedValue({ redirected: false });
     auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
-    await expect(signInWithGoogle("https://autosites.lovable.app")).rejects.toThrow("Não foi possível confirmar sua sessão");
+    await expect(signInWithGoogle("https://autosites.lovable.app")).rejects.toThrow(
+      "Não foi possível confirmar sua sessão",
+    );
   });
 });
