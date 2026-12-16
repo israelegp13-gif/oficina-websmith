@@ -6,6 +6,8 @@ import { slugify } from "@/lib/site";
 import { Logo } from "@/components/brand/Logo";
 import { useQueryClient } from "@tanstack/react-query";
 import { requireAuthenticatedUser, signOutSafely } from "@/lib/auth-session";
+import { useUserProfile } from "@/hooks/use-user-profile";
+import { UserAvatar } from "@/components/auth/UserAvatar";
 
 export const Route = createFileRoute("/painel")({
   ssr: false,
@@ -26,6 +28,7 @@ type Workshop = {
 function Dashboard() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const profile = useUserProfile();
   const loadWorkshop = useServerFn(getMyWorkshop);
   const saveWorkshop = useServerFn(createWorkshop);
   const [loading, setLoading] = useState(true);
@@ -104,12 +107,15 @@ function Dashboard() {
           <Link to="/" aria-label="WebSmith — início">
             <Logo tone="dark" />
           </Link>
-          <button
-            onClick={onSignOut}
-            className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
-          >
-            Sair
-          </button>
+          <div className="flex items-center gap-3">
+            {profile && <UserAvatar profile={profile} />}
+            <button
+              onClick={onSignOut}
+              className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
+            >
+              Sair
+            </button>
+          </div>
         </div>
       </header>
       <section className="mx-auto max-w-3xl px-5 py-12 sm:py-16">
