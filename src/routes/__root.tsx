@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { isIdentityEvent, RECOVERY_SESSION_KEY } from "@/lib/auth-session";
+import { getPublicSupabaseConfig } from "@/lib/public-supabase-config";
 
 function NotFoundComponent() {
   return (
@@ -76,7 +77,17 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  // URL + chave pública do backend lidas em runtime no servidor (o build publicado pode não tê-las).
+  loader: () => getPublicSupabaseConfig(),
+  head: ({ loaderData }) => ({
+    scripts: loaderData
+      ? [
+          {
+            // "<" escapado para o JSON nunca fechar a tag <script>.
+            children: `window.__SUPABASE_PUBLIC__=${JSON.stringify(loaderData).replace(/</g, "\\u003c")};`,
+          },
+        ]
+      : [],
     // Each content route sets its own head(). Never add og:image or twitter:image here:
     // every page without its own would inherit the root's preview image.
     meta: [

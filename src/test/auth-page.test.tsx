@@ -111,3 +111,16 @@ describe("Autenticação por e-mail", () => {
     expect(sessionStorage.getItem(RECOVERY_SESSION_KEY)).toBeNull();
   });
 });
+
+describe("Cliente Supabase indisponível", () => {
+  it("/entrar não derruba a página quando o cliente lança de forma síncrona", async () => {
+    mocks.auth.getSession.mockImplementation(() => {
+      throw new Error("Missing Supabase environment variable(s)");
+    });
+    render(<AuthPage mode="login" />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Não foi possível verificar sua sessão",
+    );
+    expect(screen.getByRole("button", { name: "Entrar" })).toBeInTheDocument();
+  });
+});
