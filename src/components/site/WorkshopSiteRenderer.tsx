@@ -12,7 +12,6 @@ import {
   Menu,
   MessageCircle,
   Phone,
-  ShieldCheck,
   Snowflake,
   Wrench,
   X,
@@ -104,7 +103,24 @@ function ContactButton({
   );
 }
 
-function FloatingCallButton({ site }: { site: SiteData }) {\n  if (!site.phone) return null;\n  const phone = site.phone.replace(/[^0-9+]/g, "");\n  if (!phone) return null;\n\n  return (\n    <a\n      href={`tel:${phone}`}\n      aria-label={`Ligar para ${site.name}`}\n      className="fixed bottom-5 right-4 z-[60] inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 bg-[#15803D] px-5 text-sm font-bold text-white shadow-[0_12px_32px_rgba(0,0,0,0.35)] transition-[transform,background-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:bg-[#166534] hover:shadow-xl active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 motion-reduce:transform-none motion-reduce:transition-none sm:bottom-6 sm:right-6"\n    >\n      <Phone className="h-4 w-4" />\n      Ligar para oficina\n    </a>\n  );\n}\n\nfunction Cover({
+function FloatingCallButton({ site }: { site: SiteData }) {
+  if (!site.phone) return null;
+  const phone = site.phone.replace(/[^0-9+]/g, "");
+  if (!phone) return null;
+
+  return (
+    <a
+      href={`tel:${phone}`}
+      aria-label={`Ligar para ${site.name}`}
+      className="fixed bottom-5 right-4 z-[60] inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 bg-[#15803D] px-5 text-sm font-bold text-white shadow-[0_12px_32px_rgba(0,0,0,0.35)] transition-[transform,background-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:bg-[#166534] hover:shadow-xl active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 motion-reduce:transform-none motion-reduce:transition-none sm:bottom-6 sm:right-6"
+    >
+      <Phone className="h-4 w-4" />
+      Ligar para oficina
+    </a>
+  );
+}
+
+function Cover({
   site,
   className = "",
   priority = false,
@@ -545,6 +561,35 @@ function ContactSection({
 }
 
 export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !("IntersectionObserver" in window)) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const elements = root.querySelectorAll<HTMLElement>("[data-scroll-reveal]");
+    if (!elements.length) return;
+
+    root.classList.add("site-reveal-ready");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+    );
+
+    elements.forEach((element) => observer.observe(element));
+    return () => {
+      observer.disconnect();
+      root.classList.remove("site-reveal-ready");
+    };
+  }, [site.slug, site.template]);
+
   const theme = resolveSiteTheme(site.theme);
   const isPremium = site.template === "premium";
   const isProfessional = site.template === "profissional";
@@ -563,10 +608,13 @@ export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
   return (
     <div
       id="inicio"
+      ref={rootRef}
       style={css}
-      className="min-w-0 overflow-hidden motion-safe:scroll-smooth [scrollbar-color:var(--site-accent)_var(--site-bg)]"
+      className={`min-w-0 overflow-x-clip motion-safe:scroll-smooth [scrollbar-color:var(--site-accent)_var(--site-bg)] ${site.phone ? "pb-16" : ""}` }
     >
-      <SiteHeader site={site} onWhatsAppClick={onWhatsAppClick} premium={isPremium} />\n      <FloatingCallButton site={site} />
+      <SiteHeader site={site} onWhatsAppClick={onWhatsAppClick} premium={isPremium} />
+      <FloatingCallButton site={site} />
+      <FloatingCallButton site={site} />
 
       {isPremium ? (
         <section className="relative isolate min-h-[560px] overflow-hidden lg:min-h-[680px]">
