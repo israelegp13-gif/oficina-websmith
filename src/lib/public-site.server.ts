@@ -29,6 +29,16 @@ type EventInput = { slug: string; type: "visit" | "whatsapp_click" };
 
 const publicWorkshopColumns =
   "id,slug,name,tagline,description,phone,whatsapp,email,instagram,facebook,street,neighborhood,city,state,postal_code,hours,specialties,differentials,logo_url,cover_url,template,site_theme,seo_title,seo_description";
+const publicWorkshopColumnsWithoutTheme = publicWorkshopColumns.replace(",site_theme", "");
+
+function isMissingSiteThemeColumn(error: { code?: string; message?: string } | null) {
+  return Boolean(
+    error &&
+      (error.code === "42703" ||
+        error.message?.toLowerCase().includes("site_theme") ||
+        error.message?.toLowerCase().includes("column workshops.site_theme")),
+  );
+}
 
 export async function readPublicSite(
   slugValue: string,
@@ -38,12 +48,23 @@ export async function readPublicSite(
   if (!slugSchema.safeParse(slug).success) return { state: "missing" };
 
   const sb = clients.publicDb ?? publicClient();
-  const { data: workshop, error } = await sb
+  let workshopResult = await sb
     .from("workshops")
     .select(publicWorkshopColumns)
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle();
+
+  if (isMissingSiteThemeColumn(workshopResult.error)) {
+    // Keep the public site available before the versioned theme migration is applied.
+    workshopResult = await sb
+      .from("workshops")
+      .select(publicWorkshopColumnsWithoutTheme)
+      .eq("slug", slug)
+      .eq("status", "published")
+      .maybeSingle() as typeof workshopResult;
+  }
+  const { data: workshop, error } = workshopResult;
 
   if (error) {
     console.error("readPublicSite workshop", error.message);
