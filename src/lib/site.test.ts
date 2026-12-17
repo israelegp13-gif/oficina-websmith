@@ -33,6 +33,13 @@ describe("publishing", () => {
         1,
       ),
     ).toEqual([]));
+  it("blocks invalid public slugs", () =>
+    expect(
+      publishBlockers(
+        { name: "Oficina", slug: "-oficina", whatsapp: "19999990000", phone: null },
+        1,
+      ),
+    ).toContain("Defina um endereço válido para o site."));
   it("requires a contact and a service", () =>
     expect(
       publishBlockers({ name: "Oficina", slug: "oficina", whatsapp: null, phone: null }, 0),

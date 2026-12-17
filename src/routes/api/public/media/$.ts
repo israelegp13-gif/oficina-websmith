@@ -31,7 +31,7 @@ export const Route = createFileRoute("/api/public/media/$")({
         return new Response(data, {
           headers: {
             "content-type": asset.mime_type,
-            "cache-control": "public, max-age=3600, immutable",
+            "cache-control": "public, max-age=60, must-revalidate",
             "x-content-type-options": "nosniff",
           },
         });

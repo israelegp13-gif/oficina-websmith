@@ -183,7 +183,9 @@ export function publishBlockers(
 ): string[] {
   const out: string[] = [];
   if (!w.name || w.name.trim().length < 2) out.push("Informe o nome da oficina.");
-  if (!w.slug) out.push("Defina o endereço do site.");
+  if (!w.slug || !slugSchema.safeParse(w.slug).success) {
+    out.push("Defina um endereço válido para o site.");
+  }
   if (!whatsappLink(w.whatsapp) && !(w.phone && onlyDigits(w.phone).length >= 10))
     out.push("Informe um WhatsApp ou telefone para contato.");
   if (activeServices < 1) out.push("Cadastre pelo menos um serviço ativo.");

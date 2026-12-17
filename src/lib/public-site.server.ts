@@ -115,8 +115,7 @@ export async function readPublicSite(
       services: servicesResult.data ?? [],
       gallery: mediaResult.data ?? [],
     },
-    seoTitle:
-      workshop.seo_title || `${workshop.name}${place ? ` | Oficina em ${place}` : ""}`,
+    seoTitle: workshop.seo_title || `${workshop.name}${place ? ` | Oficina em ${place}` : ""}`,
     seoDescription:
       workshop.seo_description ||
       workshop.tagline ||
@@ -171,9 +170,7 @@ export async function createPublicLead(data: LeadInput, db: Db = publicClient())
 export async function recordPublicEvent(data: EventInput, db: Db = publicClient()) {
   const id = await workshopIdForPublished(data.slug, db);
   if (!id) return { ok: false as const };
-  const { error } = await db
-    .from("analytics_events")
-    .insert({ workshop_id: id, type: data.type });
+  const { error } = await db.from("analytics_events").insert({ workshop_id: id, type: data.type });
   if (error) {
     console.error("recordPublicEvent", error.message);
     return { ok: false as const };
