@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createPublicLead, readPublicSite, recordPublicEvent } from "@/lib/public-site.server";
 import { asSupabase, fakeDatabase, fakeQuery } from "./supabase-fake";
+import { DEFAULT_SITE_THEME } from "@/lib/site-theme";
 
 const workshop = {
   id: "workshop-a",
@@ -24,6 +25,7 @@ const workshop = {
   logo_url: null,
   cover_url: null,
   template: "essencial",
+  site_theme: null,
   seo_title: null,
   seo_description: null,
 };
@@ -53,7 +55,7 @@ describe("Leitura do site público", () => {
 
     expect(result.state).toBe("published");
     expect(result).toMatchObject({
-      site: { slug: "oficina-central", services: [{ name: "Freios" }] },
+      site: { slug: "oficina-central", theme: DEFAULT_SITE_THEME, services: [{ name: "Freios" }] },
     });
     expect(workshops.eq).toHaveBeenCalledWith("status", "published");
   });
