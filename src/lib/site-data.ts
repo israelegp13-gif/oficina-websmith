@@ -1,4 +1,5 @@
 import type { Hour, TemplateId } from "./site";
+import type { SiteTheme } from "./site-theme";
 
 export type SiteService = {
   id: string;
@@ -29,6 +30,7 @@ export type SiteData = {
   logo_url: string | null;
   cover_url: string | null;
   template: TemplateId;
+  theme: SiteTheme;
   services: SiteService[];
   gallery: SiteImage[];
 };
