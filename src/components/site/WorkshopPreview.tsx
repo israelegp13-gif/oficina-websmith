@@ -3,7 +3,7 @@ import { Monitor, Smartphone, Palette, Check, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WorkshopSiteRenderer } from "@/components/site/WorkshopSiteRenderer";
 import { TEMPLATES } from "@/lib/site";
-import { SITE_PALETTES, paletteTheme, type SiteTheme } from "@/lib/site-theme";
+import { SITE_PALETTES, paletteTheme, contrastRatio, type SiteTheme } from "@/lib/site-theme";
 import type { SiteData } from "@/lib/site-data";
 
 type Props = {
