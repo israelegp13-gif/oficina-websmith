@@ -8,6 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { requireAuthenticatedUser, signOutSafely } from "@/lib/auth-session";
 import { useUserProfile } from "@/hooks/use-user-profile";
 import { UserAvatar } from "@/components/auth/UserAvatar";
+import { setWorkshopPublication } from "@/lib/workshop-publication.functions";
 
 export const Route = createFileRoute("/painel")({
   ssr: false,
@@ -31,6 +32,7 @@ function Dashboard() {
   const profile = useUserProfile();
   const loadWorkshop = useServerFn(getMyWorkshop);
   const saveWorkshop = useServerFn(createWorkshop);
+  const changePublication = useServerFn(setWorkshopPublication);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [workshop, setWorkshop] = useState<Workshop | null>(null);
@@ -38,6 +40,8 @@ function Dashboard() {
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
   const [error, setError] = useState("");
+  const [publicationBusy, setPublicationBusy] = useState(false);
+  const [publicationBlockers, setPublicationBlockers] = useState<string[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -80,6 +84,32 @@ function Dashboard() {
       setError(cause instanceof Error ? cause.message : "Não foi possível criar sua oficina.");
     } finally {
       setSaving(false);
+    }
+  }
+
+
+  async function onPublicationChange(action: "publish" | "unpublish") {
+    if (!workshop || publicationBusy) return;
+    if (action === "unpublish" && !window.confirm("Despublicar o site? Ele deixará de ficar acessível para visitantes.")) {
+      return;
+    }
+
+    setError("");
+    setPublicationBlockers([]);
+    setPublicationBusy(true);
+    try {
+      const result = await changePublication({ data: { action } });
+      if (!result.ok) {
+        if (result.code === "incomplete") setPublicationBlockers(result.blockers);
+        setError(result.error);
+        return;
+      }
+      const refreshed = await loadWorkshop();
+      setWorkshop(refreshed.workshop as Workshop | null);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Não foi possível alterar a publicação.");
+    } finally {
+      setPublicationBusy(false);
     }
   }
 
@@ -155,12 +185,44 @@ function Dashboard() {
               A oficina foi vinculada à sua conta. Complete as informações, cadastre os serviços e
               escolha o modelo do site para preparar sua presença digital.
             </p>
-            <Link
-              to="/configurar-oficina"
-              className="mt-5 inline-flex h-11 items-center justify-center rounded-lg bg-[#FF6B35] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#E65322] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              {workshop.onboarding_done ? "Editar site da oficina" : "Continuar configuração"}
-            </Link>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link
+                to="/configurar-oficina"
+                className="inline-flex h-11 items-center justify-center rounded-lg bg-[#FF6B35] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#E65322] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                {workshop.onboarding_done ? "Editar site da oficina" : "Continuar configuração"}
+              </Link>
+              <button
+                type="button"
+                onClick={() => void onPublicationChange(workshop.status === "published" ? "unpublish" : "publish")}
+                disabled={publicationBusy}
+                className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-background px-5 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {publicationBusy
+                  ? "Atualizando..."
+                  : workshop.status === "published"
+                    ? "Despublicar site"
+                    : "Publicar site"}
+              </button>
+              {workshop.status === "published" && (
+                <a
+                  href={`/oficina/${workshop.slug}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-11 items-center justify-center rounded-lg px-4 text-sm font-medium text-[#E65322] hover:bg-muted"
+                >
+                  Ver site publicado
+                </a>
+              )}
+            </div>
+            {publicationBlockers.length > 0 && (
+              <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+                <p className="font-semibold">Antes de publicar, conclua:</p>
+                <ul className="mt-2 list-disc space-y-1 pl-5">
+                  {publicationBlockers.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+              </div>
+            )}
           </div>
         ) : (
           <form
