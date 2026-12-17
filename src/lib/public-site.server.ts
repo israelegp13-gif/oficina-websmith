@@ -34,9 +34,9 @@ const publicWorkshopColumnsWithoutTheme = publicWorkshopColumns.replace(",site_t
 function isMissingSiteThemeColumn(error: { code?: string; message?: string } | null) {
   return Boolean(
     error &&
-      (error.code === "42703" ||
-        error.message?.toLowerCase().includes("site_theme") ||
-        error.message?.toLowerCase().includes("column workshops.site_theme")),
+    (error.code === "42703" ||
+      error.message?.toLowerCase().includes("site_theme") ||
+      error.message?.toLowerCase().includes("column workshops.site_theme")),
   );
 }
 
@@ -57,12 +57,12 @@ export async function readPublicSite(
 
   if (isMissingSiteThemeColumn(workshopResult.error)) {
     // Keep the public site available before the versioned theme migration is applied.
-    workshopResult = await sb
+    workshopResult = (await sb
       .from("workshops")
       .select(publicWorkshopColumnsWithoutTheme)
       .eq("slug", slug)
       .eq("status", "published")
-      .maybeSingle() as typeof workshopResult;
+      .maybeSingle()) as typeof workshopResult;
   }
   const { data: workshop, error } = workshopResult;
 

@@ -70,10 +70,15 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
 
     const themeColumnMissing = Boolean(
       themeResult.error &&
-        (themeResult.error.code === "42703" ||
-          themeResult.error.message.toLowerCase().includes("site_theme")),
+      (themeResult.error.code === "42703" ||
+        themeResult.error.message.toLowerCase().includes("site_theme")),
     );
-    if (workshopResult.error || (!themeColumnMissing && themeResult.error) || servicesResult.error || mediaResult.error) {
+    if (
+      workshopResult.error ||
+      (!themeColumnMissing && themeResult.error) ||
+      servicesResult.error ||
+      mediaResult.error
+    ) {
       console.error(
         "getWorkshopSetup",
         workshopResult.error?.message ??
@@ -98,7 +103,7 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
     return {
       workshop: {
         ...workshopResult.data,
-        site_theme: themeColumnMissing ? null : themeResult.data?.site_theme ?? null,
+        site_theme: themeColumnMissing ? null : (themeResult.data?.site_theme ?? null),
       },
       services: servicesResult.data ?? [],
       media,
