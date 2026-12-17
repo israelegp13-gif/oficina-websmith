@@ -43,12 +43,17 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const membership = await getMembership(context);
-    const [workshopResult, servicesResult, mediaResult] = await Promise.all([
+    const [workshopResult, themeResult, servicesResult, mediaResult] = await Promise.all([
       context.supabase
         .from("workshops")
         .select(
-          "id, name, slug, tagline, description, phone, whatsapp, email, instagram, facebook, street, neighborhood, city, state, postal_code, hours, specialties, differentials, template, site_theme, logo_url, cover_url, onboarding_step, onboarding_done",
+          "id, name, slug, tagline, description, phone, whatsapp, email, instagram, facebook, street, neighborhood, city, state, postal_code, hours, specialties, differentials, template, logo_url, cover_url, onboarding_step, onboarding_done",
         )
+        .eq("id", membership.workshop_id)
+        .maybeSingle(),
+      context.supabase
+        .from("workshops")
+        .select("site_theme")
         .eq("id", membership.workshop_id)
         .maybeSingle(),
       context.supabase
@@ -63,7 +68,12 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
         .order("created_at", { ascending: false }),
     ]);
 
-    if (workshopResult.error || servicesResult.error || mediaResult.error) {
+    const themeColumnMissing = Boolean(
+      themeResult.error &&
+        (themeResult.error.code === "42703" ||
+          themeResult.error.message.toLowerCase().includes("site_theme")),
+    );
+    if (workshopResult.error || (!themeColumnMissing && themeResult.error) || servicesResult.error || mediaResult.error) {
       console.error(
         "getWorkshopSetup",
         workshopResult.error?.message ??
@@ -86,7 +96,10 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
     );
 
     return {
-      workshop: workshopResult.data,
+      workshop: {
+        ...workshopResult.data,
+        site_theme: themeColumnMissing ? null : themeResult.data?.site_theme ?? null,
+      },
       services: servicesResult.data ?? [],
       media,
       role: membership.role,
