@@ -1,6 +1,7 @@
 import cover from "@/assets/workshop-tools-wall.jpg";
 import type { SiteData } from "./site-data";
 import type { TemplateId } from "./site";
+import { DEFAULT_SITE_THEME } from "./site-theme";
 
 /** Demonstration content only. Always shown with a "Conteúdo demonstrativo" label. */
 export function demoSite(template: TemplateId): SiteData {
@@ -35,6 +36,7 @@ export function demoSite(template: TemplateId): SiteData {
     logo_url: null,
     cover_url: cover,
     template,
+    theme: DEFAULT_SITE_THEME,
     services: [
       {
         id: "1",
