@@ -10,7 +10,7 @@ export const SITE_PALETTES = [
 
 export type PaletteId = (typeof SITE_PALETTES)[number]["id"];
 export type SiteThemeColors = { primary: string; accent: string; surface: string; background: string; text: string; muted: string };
-export type SiteTheme = { version: 1; paletteId: PaletteId; colors: SiteThemeColors; fontFamily: "inter" | "manrope" | "system" };
+export type SiteTheme = { version: 1; paletteId: PaletteId; colors: SiteThemeColors; fontFamily: "inter" | "system" };
 
 const hexColor = z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Use uma cor hexadecimal válida.");
 export const siteThemeSchema = z.object({
@@ -20,7 +20,7 @@ export const siteThemeSchema = z.object({
     primary: hexColor, accent: hexColor, surface: hexColor,
     background: hexColor, text: hexColor, muted: hexColor,
   }).strict(),
-  fontFamily: z.enum(["inter", "manrope", "system"]),
+  fontFamily: z.enum(["inter", "system"]),
 }).strict();
 
 export const DEFAULT_SITE_THEME: SiteTheme = {
