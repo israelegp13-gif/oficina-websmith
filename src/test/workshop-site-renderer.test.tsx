@@ -54,7 +54,9 @@ describe("Temas de site", () => {
     expect(contrastRatio(theme.colors.text, theme.colors.background)).toBeGreaterThan(4.5);
     for (const palette of ["azul-oficina", "classica", "racing", "tecnica", "clean"] as const) {
       const selected = paletteTheme(palette);
-      expect(contrastRatio(contrastTextColor(selected.colors.accent), selected.colors.accent)).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(contrastTextColor(selected.colors.accent), selected.colors.accent),
+      ).toBeGreaterThanOrEqual(4.5);
     }
   });
 });

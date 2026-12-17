@@ -17,7 +17,10 @@ function ContactButton({
   const link = whatsappLink(site.whatsapp, `Olá! Encontrei a ${site.name} pelo site.`);
   const className =
     "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold shadow-lg transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
-  const style = { backgroundColor: "var(--site-accent)", color: contrastTextColor(site.theme.colors.accent) };
+  const style = {
+    backgroundColor: "var(--site-accent)",
+    color: contrastTextColor(site.theme.colors.accent),
+  };
   if (link)
     return (
       <a
@@ -148,7 +151,10 @@ function SiteHeader({ site }: { site: SiteData }) {
       <a
         href="#contato"
         className="inline-flex min-h-10 items-center rounded-lg px-4 text-xs font-bold"
-        style={{ backgroundColor: "var(--site-accent)", color: contrastTextColor(theme.colors.accent) }}
+        style={{
+          backgroundColor: "var(--site-accent)",
+          color: contrastTextColor(theme.colors.accent),
+        }}
       >
         Orçamento
       </a>
