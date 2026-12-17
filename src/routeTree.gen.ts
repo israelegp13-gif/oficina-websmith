@@ -15,6 +15,7 @@ import { Route as ConfigurarOficinaRouteImport } from './routes/configurar-ofici
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PreviaOficinaRouteImport } from './routes/previa-oficina'
+import { Route as PublicWorkshopSlugRouteImport } from './routes/oficina/$slug'
 import { Route as RecuperarSenhaRouteImport } from './routes/recuperar-senha'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as ApiPublicMediaSplatRouteImport } from './routes/api/public/media/$'
@@ -49,6 +50,11 @@ const PreviaOficinaRoute = PreviaOficinaRouteImport.update({
   path: '/previa-oficina',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PublicWorkshopSlugRoute = PublicWorkshopSlugRouteImport.update({
+  id: '/oficina/$slug',
+  path: '/oficina/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecuperarSenhaRoute = RecuperarSenhaRouteImport.update({
   id: '/recuperar-senha',
   path: '/recuperar-senha',
@@ -66,6 +72,7 @@ const ApiPublicMediaSplatRoute = ApiPublicMediaSplatRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/oficina/$slug': typeof PublicWorkshopSlugRoute
   '/': typeof IndexRoute
   '/cadastro': typeof CadastroRoute
   '/configurar-oficina': typeof ConfigurarOficinaRoute
@@ -77,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
 }
 export interface FileRoutesByTo {
+  '/oficina/$slug': typeof PublicWorkshopSlugRoute
   '/': typeof IndexRoute
   '/cadastro': typeof CadastroRoute
   '/configurar-oficina': typeof ConfigurarOficinaRoute
@@ -88,6 +96,7 @@ export interface FileRoutesByTo {
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
 }
 export interface FileRoutesById {
+  '/oficina/$slug': typeof PublicWorkshopSlugRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/cadastro': typeof CadastroRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/configurar-oficina'
     | '/entrar'
     | '/painel'
+    | '/oficina/$slug'
     | '/previa-oficina'
     | '/recuperar-senha'
     | '/redefinir-senha'
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  PublicWorkshopSlugRoute: typeof PublicWorkshopSlugRoute
   IndexRoute: typeof IndexRoute
   CadastroRoute: typeof CadastroRoute
   ConfigurarOficinaRoute: typeof ConfigurarOficinaRoute
@@ -175,6 +186,13 @@ declare module '@tanstack/react-router' {
       path: '/entrar'
       fullPath: '/entrar'
       preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oficina/$slug': {
+      id: '/oficina/$slug'
+      path: '/oficina/$slug'
+      fullPath: '/oficina/$slug'
+      preLoaderRoute: typeof PublicWorkshopSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/painel': {
@@ -221,6 +239,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfigurarOficinaRoute: ConfigurarOficinaRoute,
   EntrarRoute: EntrarRoute,
   PainelRoute: PainelRoute,
+  PublicWorkshopSlugRoute: PublicWorkshopSlugRoute,
   PreviaOficinaRoute: PreviaOficinaRoute,
   RecuperarSenhaRoute: RecuperarSenhaRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
