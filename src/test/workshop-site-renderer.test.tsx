@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { WorkshopSiteRenderer } from "@/components/site/WorkshopSiteRenderer";
 import { demoSite } from "@/lib/demo-data";
 import type { TemplateId } from "@/lib/site";
@@ -32,15 +32,23 @@ describe("Renderer compartilhado dos sites", () => {
       expect(screen.getByText(/Prévia privada/)).toBeInTheDocument();
     },
   );
-  it("mantém a chamada de contato e não exibe aviso no site publicado", () => {
+  it("oferece orçamento contextual por serviço e não exibe aviso no site publicado", () => {
     const site = { ...demoSite("essencial"), whatsapp: "(19) 99999-0000" };
     const { unmount } = render(<WorkshopSiteRenderer site={site} mode="preview" />);
-    expect(screen.getAllByRole("link", { name: /Falar pelo WhatsApp/ }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: /Orçamento pelo WhatsApp/ }).length).toBeGreaterThan(
+      0,
+    );
+    const serviceLink = screen.getByRole("link", {
+      name: /Solicitar orçamento para Revisão completa/,
+    });
+    expect(serviceLink.getAttribute("href")).toContain(encodeURIComponent("Revisão completa"));
     expect(screen.getByText(/Prévia privada/)).toBeInTheDocument();
     unmount();
     render(<WorkshopSiteRenderer site={site} mode="live" />);
     expect(screen.queryByText(/Prévia privada/)).toBeNull();
-    expect(screen.getAllByRole("link", { name: /Falar pelo WhatsApp/ }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: /Orçamento pelo WhatsApp/ }).length).toBeGreaterThan(
+      0,
+    );
   });
 });
 
