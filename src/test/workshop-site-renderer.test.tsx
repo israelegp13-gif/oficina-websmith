@@ -38,9 +38,6 @@ describe("Renderer compartilhado dos sites", () => {
     expect(document.querySelector("header")?.className).toContain("sticky");
     const call = screen.getByRole("link", { name: /Ligar para/ });
     expect(call.getAttribute("href")).toBe("tel:1932000000");
-    expect(
-      screen.getByRole("link", { name: /Solicitar orçamento para Revisão completa/ }),
-    ).toBeInTheDocument();
   });
 
   it("oferece orçamento contextual por serviço e não exibe aviso no site publicado", () => {
