@@ -614,7 +614,6 @@ export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
     >
       <SiteHeader site={site} onWhatsAppClick={onWhatsAppClick} premium={isPremium} />
       <FloatingCallButton site={site} />
-      <FloatingCallButton site={site} />
 
       {isPremium ? (
         <section className="relative isolate min-h-[560px] overflow-hidden lg:min-h-[680px]">
@@ -698,7 +697,7 @@ export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
       ) : (
         <section className="bg-[var(--site-primary)]">
           <div className="mx-auto grid max-w-7xl gap-7 px-5 py-9 sm:px-8 sm:py-12 md:grid-cols-[1fr_0.8fr] md:items-center lg:gap-12 lg:py-16">
-            <div>
+            <div data-scroll-reveal>
               <p className="mb-3 text-xs font-bold tracking-[0.12em] text-[var(--site-accent)]">
                 Oficina mecânica{site.city ? ` · ${site.city}` : ""}
               </p>
