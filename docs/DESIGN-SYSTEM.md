@@ -104,3 +104,16 @@ A configuração deve ser armazenada separadamente das informações comerciais,
 - Tema é persistido por oficina e compartilhado entre prévia e site publicado.
 - Configuração inválida ou ausente usa fallback seguro.
 - Contraste, foco, responsividade e reduced motion verificados.
+
+
+## Sistema híbrido de templates e temas
+
+A direção aprovada é **híbrida**: os três modelos compartilham tokens, padrões de interação e componentes fundamentais, mas usam composições próprias.
+
+- **Essencial:** compacto, mobile-first, chamada de contato imediata e serviços em lista.
+- **Profissional:** hero dividido, especialidades, serviços em cards e diferenciais.
+- **Premium:** hero editorial com fotografia de impacto, tipografia ampla e ritmo visual mais expressivo.
+
+A camada de tema é independente do template e dos dados da oficina. Ela oferece paletas prontas e personalização manual de cores e tipografia. O renderer resolve configurações ausentes ou inválidas para a paleta padrão azul-oficina. A prévia e o site publicado usam o mesmo renderer e o mesmo tema persistido em `workshops.site_theme`.
+
+Paletas iniciais: Azul oficina, Clássica, Racing, Técnica e Clean. A configuração é versionada (`version: 1`) para permitir evolução sem misturar preferências visuais com conteúdo comercial.
