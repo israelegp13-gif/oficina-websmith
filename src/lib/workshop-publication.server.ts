@@ -25,7 +25,10 @@ export async function updateWorkshopPublication(
     .maybeSingle();
 
   if (workshopReadError || !currentWorkshop) {
-    console.error("updateWorkshopPublication workshop", workshopReadError?.message ?? "Workshop not found");
+    console.error(
+      "updateWorkshopPublication workshop",
+      workshopReadError?.message ?? "Workshop not found",
+    );
     throw new Error("Não foi possível validar os dados da oficina.");
   }
 

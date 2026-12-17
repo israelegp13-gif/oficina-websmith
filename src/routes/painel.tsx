@@ -87,10 +87,12 @@ function Dashboard() {
     }
   }
 
-
   async function onPublicationChange(action: "publish" | "unpublish") {
     if (!workshop || publicationBusy) return;
-    if (action === "unpublish" && !window.confirm("Despublicar o site? Ele deixará de ficar acessível para visitantes.")) {
+    if (
+      action === "unpublish" &&
+      !window.confirm("Despublicar o site? Ele deixará de ficar acessível para visitantes.")
+    ) {
       return;
     }
 
@@ -194,7 +196,11 @@ function Dashboard() {
               </Link>
               <button
                 type="button"
-                onClick={() => void onPublicationChange(workshop.status === "published" ? "unpublish" : "publish")}
+                onClick={() =>
+                  void onPublicationChange(
+                    workshop.status === "published" ? "unpublish" : "publish",
+                  )
+                }
                 disabled={publicationBusy}
                 className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-background px-5 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
               >
@@ -219,7 +225,9 @@ function Dashboard() {
               <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
                 <p className="font-semibold">Antes de publicar, conclua:</p>
                 <ul className="mt-2 list-disc space-y-1 pl-5">
-                  {publicationBlockers.map((item) => <li key={item}>{item}</li>)}
+                  {publicationBlockers.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
                 </ul>
               </div>
             )}
