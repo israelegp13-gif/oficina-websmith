@@ -18,29 +18,30 @@ export async function updateWorkshopPublication(
 ): Promise<PublicationResult> {
   const membership = await getWorkshopMembership(context);
 
-  if (action === "publish") {
-    const [workshopResult, servicesResult] = await Promise.all([
-      context.supabase
-        .from("workshops")
-        .select("name,slug,whatsapp,phone,status,published_at")
-        .eq("id", membership.workshop_id)
-        .maybeSingle(),
-      context.supabase
-        .from("services")
-        .select("id", { count: "exact", head: true })
-        .eq("workshop_id", membership.workshop_id)
-        .eq("active", true),
-    ]);
+  const { data: currentWorkshop, error: workshopReadError } = await context.supabase
+    .from("workshops")
+    .select("name,slug,whatsapp,phone,status,published_at")
+    .eq("id", membership.workshop_id)
+    .maybeSingle();
 
-    if (workshopResult.error || servicesResult.error || !workshopResult.data) {
-      console.error(
-        "updateWorkshopPublication validation",
-        workshopResult.error?.message ?? servicesResult.error?.message,
-      );
-      throw new Error("Não foi possível validar os dados para publicação.");
+  if (workshopReadError || !currentWorkshop) {
+    console.error("updateWorkshopPublication workshop", workshopReadError?.message ?? "Workshop not found");
+    throw new Error("Não foi possível validar os dados da oficina.");
+  }
+
+  if (action === "publish") {
+    const { count, error: servicesError } = await context.supabase
+      .from("services")
+      .select("id", { count: "exact", head: true })
+      .eq("workshop_id", membership.workshop_id)
+      .eq("active", true);
+
+    if (servicesError) {
+      console.error("updateWorkshopPublication services", servicesError.message);
+      throw new Error("Não foi possível validar os serviços da oficina.");
     }
 
-    const blockers = publishBlockers(workshopResult.data, servicesResult.count ?? 0);
+    const blockers = publishBlockers(currentWorkshop, count ?? 0);
     if (blockers.length) {
       return {
         ok: false,
@@ -57,11 +58,12 @@ export async function updateWorkshopPublication(
           status: "published" as const,
           // Preserve the original publication date when a site is republished.
           published_at:
-            workshopResult.data?.status === "published" && workshopResult.data.published_at
-              ? workshopResult.data.published_at
+            currentWorkshop.status === "published" && currentWorkshop.published_at
+              ? currentWorkshop.published_at
               : now.toISOString(),
         }
       : { status: "draft" as const, published_at: null };
+
   const { data: workshop, error } = await context.supabase
     .from("workshops")
     .update(values)
