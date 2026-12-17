@@ -38,7 +38,9 @@ describe("Renderer compartilhado dos sites", () => {
     expect(screen.getByRole("banner").className).toContain("sticky");
     const call = screen.getByRole("link", { name: "Ligar para Centro Automotivo Braga" });
     expect(call.getAttribute("href")).toBe("tel:1932000000");
-    expect(screen.getByRole("link", { name: /Solicitar orçamento para Revisão completa/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Solicitar orçamento para Revisão completa/ }),
+    ).toBeInTheDocument();
   });
 
   it("oferece orçamento contextual por serviço e não exibe aviso no site publicado", () => {

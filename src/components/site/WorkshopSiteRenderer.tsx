@@ -610,7 +610,7 @@ export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
       id="inicio"
       ref={rootRef}
       style={css}
-      className={`min-w-0 overflow-x-clip motion-safe:scroll-smooth [scrollbar-color:var(--site-accent)_var(--site-bg)] ${site.phone ? "pb-16" : ""}` }
+      className={`min-w-0 overflow-x-clip motion-safe:scroll-smooth [scrollbar-color:var(--site-accent)_var(--site-bg)] ${site.phone ? "pb-16" : ""}`}
     >
       <SiteHeader site={site} onWhatsAppClick={onWhatsAppClick} premium={isPremium} />
       <FloatingCallButton site={site} />
@@ -661,7 +661,10 @@ export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
       ) : isProfessional ? (
         <section className="relative isolate overflow-hidden bg-[var(--site-primary)]">
           <div className="mx-auto grid min-h-[480px] max-w-7xl lg:grid-cols-[0.92fr_1.08fr]">
-            <div className="relative z-10 flex flex-col justify-center px-5 py-14 sm:px-8 lg:py-20" data-scroll-reveal>
+            <div
+              className="relative z-10 flex flex-col justify-center px-5 py-14 sm:px-8 lg:py-20"
+              data-scroll-reveal
+            >
               <p className="mb-4 flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-[var(--site-accent)]">
                 <Wrench className="h-4 w-4" />
                 Mecânica e cuidado automotivo
@@ -759,7 +762,10 @@ export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
         <About site={site} />
 
         {site.gallery.length > 0 && (
-          <section className="border-t border-white/10 px-5 py-12 sm:px-8 lg:py-16" data-scroll-reveal>
+          <section
+            className="border-t border-white/10 px-5 py-12 sm:px-8 lg:py-16"
+            data-scroll-reveal
+          >
             <div className="mx-auto max-w-7xl">
               <SectionHeading
                 eyebrow="Nossa estrutura"
