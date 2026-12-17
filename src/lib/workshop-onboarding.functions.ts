@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database, Json } from "@/integrations/supabase/types";
+import { siteThemeSchema } from "@/lib/site-theme";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   addressSchema,
@@ -46,7 +47,7 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
       context.supabase
         .from("workshops")
         .select(
-          "id, name, slug, tagline, description, phone, whatsapp, email, instagram, facebook, street, neighborhood, city, state, postal_code, hours, specialties, differentials, template, logo_url, cover_url, onboarding_step, onboarding_done",
+          "id, name, slug, tagline, description, phone, whatsapp, email, instagram, facebook, street, neighborhood, city, state, postal_code, hours, specialties, differentials, template, site_theme, logo_url, cover_url, onboarding_step, onboarding_done",
         )
         .eq("id", membership.workshop_id)
         .maybeSingle(),
@@ -222,6 +223,23 @@ export const saveWorkshopTemplate = createServerFn({ method: "POST" })
     if (error) {
       console.error("saveWorkshopTemplate", error.message);
       throw new Error("Não foi possível salvar o modelo escolhido.");
+    }
+    return { ok: true as const };
+  });
+
+
+export const saveWorkshopDesign = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((data) => z.object({ template: templateIdSchema, theme: siteThemeSchema }).parse(data))
+  .handler(async ({ data, context }) => {
+    const membership = await getMembership(context);
+    const { error } = await context.supabase
+      .from("workshops")
+      .update({ template: data.template, site_theme: data.theme as Json })
+      .eq("id", membership.workshop_id);
+    if (error) {
+      console.error("saveWorkshopDesign", error.message);
+      throw new Error("Não foi possível salvar o design do site.");
     }
     return { ok: true as const };
   });
