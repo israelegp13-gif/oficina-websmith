@@ -1,10 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  createPublicLead,
-  readPublicSite,
-  recordPublicEvent,
-} from "@/lib/public-site.server";
+import { createPublicLead, readPublicSite, recordPublicEvent } from "@/lib/public-site.server";
 import { asSupabase, fakeDatabase, fakeQuery } from "./supabase-fake";
+import { DEFAULT_SITE_THEME } from "@/lib/site-theme";
 
 const workshop = {
   id: "workshop-a",
@@ -28,6 +25,7 @@ const workshop = {
   logo_url: null,
   cover_url: null,
   template: "essencial",
+  site_theme: null,
   seo_title: null,
   seo_description: null,
 };
@@ -45,7 +43,9 @@ describe("Leitura do site público", () => {
   it("retorna somente uma oficina publicada e seus dados públicos", async () => {
     const workshops = fakeQuery({ data: workshop, error: null });
     const services = fakeQuery({
-      data: [{ id: "service-a", name: "Freios", description: null, category: null, price_note: null }],
+      data: [
+        { id: "service-a", name: "Freios", description: null, category: null, price_note: null },
+      ],
       error: null,
     });
     const media = fakeQuery({ data: [], error: null });
@@ -54,13 +54,17 @@ describe("Leitura do site público", () => {
     const result = await readPublicSite("oficina-central", { publicDb: asSupabase(db) });
 
     expect(result.state).toBe("published");
-    expect(result).toMatchObject({ site: { slug: "oficina-central", services: [{ name: "Freios" }] } });
+    expect(result).toMatchObject({
+      site: { slug: "oficina-central", theme: DEFAULT_SITE_THEME, services: [{ name: "Freios" }] },
+    });
     expect(workshops.eq).toHaveBeenCalledWith("status", "published");
   });
 
   it("distingue rascunho sem revelar seu nome ou conteúdo", async () => {
     const publicDb = fakeDatabase({ workshops: fakeQuery({ data: null, error: null }) });
-    const adminDb = fakeDatabase({ workshops: fakeQuery({ data: { id: "draft-a" }, error: null }) });
+    const adminDb = fakeDatabase({
+      workshops: fakeQuery({ data: { id: "draft-a" }, error: null }),
+    });
     const result = await readPublicSite("oficina-central", {
       publicDb: asSupabase(publicDb),
       adminDb: asSupabase(adminDb),
@@ -72,7 +76,10 @@ describe("Leitura do site público", () => {
     const publicDb = fakeDatabase({ workshops: fakeQuery({ data: null, error: null }) });
     const adminDb = fakeDatabase({ workshops: fakeQuery({ data: null, error: null }) });
     await expect(
-      readPublicSite("inexistente", { publicDb: asSupabase(publicDb), adminDb: asSupabase(adminDb) }),
+      readPublicSite("inexistente", {
+        publicDb: asSupabase(publicDb),
+        adminDb: asSupabase(adminDb),
+      }),
     ).resolves.toEqual({ state: "missing" });
     await expect(
       readPublicSite("-invalido", { publicDb: asSupabase(fakeDatabase({})) }),
@@ -102,7 +109,9 @@ describe("Leads e eventos públicos", () => {
 
     await expect(createPublicLead(lead, asSupabase(db))).resolves.toEqual({ ok: true });
     expect(workshops.eq).toHaveBeenCalledWith("status", "published");
-    expect(leads.insert).toHaveBeenCalledWith(expect.objectContaining({ workshop_id: "workshop-a", consent: true }));
+    expect(leads.insert).toHaveBeenCalledWith(
+      expect.objectContaining({ workshop_id: "workshop-a", consent: true }),
+    );
   });
 
   it("não grava lead nem evento quando a oficina não está publicada", async () => {

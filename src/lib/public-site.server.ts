@@ -4,6 +4,7 @@ import type { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { formatAddress, isTemplateId, leadSchema, parseHours, slugSchema } from "./site";
 import type { PublicSiteResult } from "./site-data";
+import { resolveSiteTheme } from "./site-theme";
 
 export function publicClient() {
   const url = process.env["SUPABASE_URL"];
@@ -27,7 +28,17 @@ type LeadInput = z.infer<typeof leadSchema>;
 type EventInput = { slug: string; type: "visit" | "whatsapp_click" };
 
 const publicWorkshopColumns =
-  "id,slug,name,tagline,description,phone,whatsapp,email,instagram,facebook,street,neighborhood,city,state,postal_code,hours,specialties,differentials,logo_url,cover_url,template,seo_title,seo_description";
+  "id,slug,name,tagline,description,phone,whatsapp,email,instagram,facebook,street,neighborhood,city,state,postal_code,hours,specialties,differentials,logo_url,cover_url,template,site_theme,seo_title,seo_description";
+const publicWorkshopColumnsWithoutTheme = publicWorkshopColumns.replace(",site_theme", "");
+
+function isMissingSiteThemeColumn(error: { code?: string; message?: string } | null) {
+  return Boolean(
+    error &&
+    (error.code === "42703" ||
+      error.message?.toLowerCase().includes("site_theme") ||
+      error.message?.toLowerCase().includes("column workshops.site_theme")),
+  );
+}
 
 export async function readPublicSite(
   slugValue: string,
@@ -37,12 +48,23 @@ export async function readPublicSite(
   if (!slugSchema.safeParse(slug).success) return { state: "missing" };
 
   const sb = clients.publicDb ?? publicClient();
-  const { data: workshop, error } = await sb
+  let workshopResult = await sb
     .from("workshops")
     .select(publicWorkshopColumns)
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle();
+
+  if (isMissingSiteThemeColumn(workshopResult.error)) {
+    // Keep the public site available before the versioned theme migration is applied.
+    workshopResult = (await sb
+      .from("workshops")
+      .select(publicWorkshopColumnsWithoutTheme)
+      .eq("slug", slug)
+      .eq("status", "published")
+      .maybeSingle()) as typeof workshopResult;
+  }
+  const { data: workshop, error } = workshopResult;
 
   if (error) {
     console.error("readPublicSite workshop", error.message);
@@ -112,11 +134,11 @@ export async function readPublicSite(
       logo_url: workshop.logo_url,
       cover_url: workshop.cover_url,
       template: isTemplateId(workshop.template) ? workshop.template : "essencial",
+      theme: resolveSiteTheme(workshop.site_theme),
       services: servicesResult.data ?? [],
       gallery: mediaResult.data ?? [],
     },
-    seoTitle:
-      workshop.seo_title || `${workshop.name}${place ? ` | Oficina em ${place}` : ""}`,
+    seoTitle: workshop.seo_title || `${workshop.name}${place ? ` | Oficina em ${place}` : ""}`,
     seoDescription:
       workshop.seo_description ||
       workshop.tagline ||
@@ -171,9 +193,7 @@ export async function createPublicLead(data: LeadInput, db: Db = publicClient())
 export async function recordPublicEvent(data: EventInput, db: Db = publicClient()) {
   const id = await workshopIdForPublished(data.slug, db);
   if (!id) return { ok: false as const };
-  const { error } = await db
-    .from("analytics_events")
-    .insert({ workshop_id: id, type: data.type });
+  const { error } = await db.from("analytics_events").insert({ workshop_id: id, type: data.type });
   if (error) {
     console.error("recordPublicEvent", error.message);
     return { ok: false as const };

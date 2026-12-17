@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as OficinaSlugRouteImport } from './routes/oficina.$slug'
 import { Route as CadastroRouteImport } from './routes/cadastro'
 import { Route as ConfigurarOficinaRouteImport } from './routes/configurar-oficina'
 import { Route as EntrarRouteImport } from './routes/entrar'
@@ -22,6 +23,11 @@ import { Route as ApiPublicMediaSplatRouteImport } from './routes/api/public/med
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OficinaSlugRoute = OficinaSlugRouteImport.update({
+  id: '/oficina/$slug',
+  path: '/oficina/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CadastroRoute = CadastroRouteImport.update({
@@ -67,6 +73,7 @@ const ApiPublicMediaSplatRoute = ApiPublicMediaSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/oficina/$slug': typeof OficinaSlugRoute
   '/cadastro': typeof CadastroRoute
   '/configurar-oficina': typeof ConfigurarOficinaRoute
   '/entrar': typeof EntrarRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/oficina/$slug': typeof OficinaSlugRoute
   '/cadastro': typeof CadastroRoute
   '/configurar-oficina': typeof ConfigurarOficinaRoute
   '/entrar': typeof EntrarRoute
@@ -90,6 +98,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/oficina/$slug': typeof OficinaSlugRoute
   '/cadastro': typeof CadastroRoute
   '/configurar-oficina': typeof ConfigurarOficinaRoute
   '/entrar': typeof EntrarRoute
@@ -103,6 +112,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/oficina/$slug'
     | '/cadastro'
     | '/configurar-oficina'
     | '/entrar'
@@ -114,6 +124,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/oficina/$slug'
     | '/cadastro'
     | '/configurar-oficina'
     | '/entrar'
@@ -125,6 +136,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/oficina/$slug'
     | '/cadastro'
     | '/configurar-oficina'
     | '/entrar'
@@ -137,6 +149,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  OficinaSlugRoute: typeof OficinaSlugRoute
   CadastroRoute: typeof CadastroRoute
   ConfigurarOficinaRoute: typeof ConfigurarOficinaRoute
   EntrarRoute: typeof EntrarRoute
@@ -154,6 +167,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oficina/$slug': {
+      id: '/oficina/$slug'
+      path: '/oficina/$slug'
+      fullPath: '/oficina/$slug'
+      preLoaderRoute: typeof OficinaSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cadastro': {
@@ -217,6 +237,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  OficinaSlugRoute: OficinaSlugRoute,
   CadastroRoute: CadastroRoute,
   ConfigurarOficinaRoute: ConfigurarOficinaRoute,
   EntrarRoute: EntrarRoute,

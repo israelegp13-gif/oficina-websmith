@@ -66,3 +66,54 @@ Transições discretas e rápidas; movimento comunica estado, não atrasa tarefa
 
 ## Consistência
 Não inventar cores sem justificativa, duplicar componentes, usar emojis como ícones, aplicar gradientes/sombras fortes por padrão ou reduzir contraste por estética. Mudanças de identidade exigem atualizar este documento.
+
+
+## Sistema híbrido de templates e temas — proposta aprovada
+
+A linha de templates usa a direção **híbrida**: identidade e componentes fundamentais coerentes, com composições e hierarquias próprias para cada nível. Não criar três versões que apenas variam cores ou quantidade de cards.
+
+### Direção por modelo
+- **Essencial:** estrutura compacta, apresentação direta, serviços prioritários e contato rápido.
+- **Profissional:** hero dividido, especialidades, serviços em grade, diferenciais e galeria.
+- **Premium:** composição editorial, imagem de impacto, ritmo assimétrico, narrativa da oficina e módulos de conversão mais completos.
+
+### Camada de tema
+O tema é independente do template e dos dados comerciais. Deve suportar:
+- Paletas predefinidas selecionáveis.
+- Personalização manual de cores, com validação de contraste.
+- Tokens semânticos: primary, accent, surface, text e muted.
+- Fallback seguro para oficinas existentes sem configuração.
+- Prévia instantânea antes de salvar.
+
+Paletas iniciais sugeridas:
+- **Oficina clássica:** grafite azulado, laranja e branco.
+- **Performance:** azul profundo, azul elétrico e carvão.
+- **Racing:** preto, vermelho e branco.
+- **Técnica:** azul petróleo, ciano e cinza claro.
+- **Clean:** branco, grafite e azul aço.
+
+A paleta é uma sugestão inicial; a personalização manual pode ajustar os tokens, respeitando contraste e legibilidade.
+
+### Persistência
+A configuração deve ser armazenada separadamente das informações comerciais, em campo JSONB versionado na oficina ou entidade equivalente aprovada. Não usar campos de conteúdo para guardar preferências visuais. A alteração do banco deve seguir o fluxo gerenciado pelo Lovable; não editar migrations manualmente.
+
+### Critérios de aceite
+- Trocar template não altera conteúdo, tema ou serviços.
+- Trocar paleta não altera conteúdo ou template.
+- Personalização manual reflete na prévia em tempo real.
+- Tema é persistido por oficina e compartilhado entre prévia e site publicado.
+- Configuração inválida ou ausente usa fallback seguro.
+- Contraste, foco, responsividade e reduced motion verificados.
+
+
+## Sistema híbrido de templates e temas
+
+A direção aprovada é **híbrida**: os três modelos compartilham tokens, padrões de interação e componentes fundamentais, mas usam composições próprias.
+
+- **Essencial:** compacto, mobile-first, chamada de contato imediata e serviços em lista.
+- **Profissional:** hero dividido, especialidades, serviços em cards e diferenciais.
+- **Premium:** hero editorial com fotografia de impacto, tipografia ampla e ritmo visual mais expressivo.
+
+A camada de tema é independente do template e dos dados da oficina. Ela oferece paletas prontas e personalização manual de cores e tipografia. O renderer resolve configurações ausentes ou inválidas para a paleta padrão azul-oficina. A prévia e o site publicado usam o mesmo renderer e o mesmo tema persistido em `workshops.site_theme`.
+
+Paletas iniciais: Azul oficina, Clássica, Racing, Técnica e Clean. A configuração é versionada (`version: 1`) para permitir evolução sem misturar preferências visuais com conteúdo comercial.

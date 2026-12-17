@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database, Json } from "@/integrations/supabase/types";
+import { siteThemeSchema } from "@/lib/site-theme";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   addressSchema,
@@ -42,12 +43,17 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const membership = await getMembership(context);
-    const [workshopResult, servicesResult, mediaResult] = await Promise.all([
+    const [workshopResult, themeResult, servicesResult, mediaResult] = await Promise.all([
       context.supabase
         .from("workshops")
         .select(
           "id, name, slug, tagline, description, phone, whatsapp, email, instagram, facebook, street, neighborhood, city, state, postal_code, hours, specialties, differentials, template, logo_url, cover_url, onboarding_step, onboarding_done",
         )
+        .eq("id", membership.workshop_id)
+        .maybeSingle(),
+      context.supabase
+        .from("workshops")
+        .select("site_theme")
         .eq("id", membership.workshop_id)
         .maybeSingle(),
       context.supabase
@@ -62,7 +68,17 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
         .order("created_at", { ascending: false }),
     ]);
 
-    if (workshopResult.error || servicesResult.error || mediaResult.error) {
+    const themeColumnMissing = Boolean(
+      themeResult.error &&
+      (themeResult.error.code === "42703" ||
+        themeResult.error.message.toLowerCase().includes("site_theme")),
+    );
+    if (
+      workshopResult.error ||
+      (!themeColumnMissing && themeResult.error) ||
+      servicesResult.error ||
+      mediaResult.error
+    ) {
       console.error(
         "getWorkshopSetup",
         workshopResult.error?.message ??
@@ -85,7 +101,10 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
     );
 
     return {
-      workshop: workshopResult.data,
+      workshop: {
+        ...workshopResult.data,
+        site_theme: themeColumnMissing ? null : (themeResult.data?.site_theme ?? null),
+      },
       services: servicesResult.data ?? [],
       media,
       role: membership.role,
@@ -222,6 +241,22 @@ export const saveWorkshopTemplate = createServerFn({ method: "POST" })
     if (error) {
       console.error("saveWorkshopTemplate", error.message);
       throw new Error("Não foi possível salvar o modelo escolhido.");
+    }
+    return { ok: true as const };
+  });
+
+export const saveWorkshopDesign = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((data) => z.object({ template: templateIdSchema, theme: siteThemeSchema }).parse(data))
+  .handler(async ({ data, context }) => {
+    const membership = await getMembership(context);
+    const { error } = await context.supabase
+      .from("workshops")
+      .update({ template: data.template, site_theme: data.theme as Json })
+      .eq("id", membership.workshop_id);
+    if (error) {
+      console.error("saveWorkshopDesign", error.message);
+      throw new Error("Não foi possível salvar o design do site.");
     }
     return { ok: true as const };
   });

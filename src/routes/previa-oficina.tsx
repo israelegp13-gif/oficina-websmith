@@ -5,8 +5,9 @@ import { ArrowLeft } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { WorkshopPreview } from "@/components/site/WorkshopPreview";
 import { Button } from "@/components/ui/button";
-import { getWorkshopSetup, saveWorkshopTemplate } from "@/lib/workshop-onboarding.functions";
+import { getWorkshopSetup, saveWorkshopDesign } from "@/lib/workshop-onboarding.functions";
 import { parseHours, type TemplateId } from "@/lib/site";
+import { resolveSiteTheme, type SiteTheme } from "@/lib/site-theme";
 import type { SiteData } from "@/lib/site-data";
 import { requireAuthenticatedUser } from "@/lib/auth-session";
 
@@ -25,9 +26,10 @@ export const Route = createFileRoute("/previa-oficina")({
 function WorkshopSitePreviewPage() {
   const navigate = useNavigate();
   const loadSetup = useServerFn(getWorkshopSetup);
-  const saveTemplate = useServerFn(saveWorkshopTemplate);
+  const saveDesign = useServerFn(saveWorkshopDesign);
   const [site, setSite] = useState<SiteData | null>(null);
   const [savedTemplate, setSavedTemplate] = useState<TemplateId | null>(null);
+  const [savedTheme, setSavedTheme] = useState<SiteTheme | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -59,6 +61,7 @@ function WorkshopSitePreviewPage() {
           logo_url: result.media.find((asset) => asset.kind === "logo")?.preview_url ?? null,
           cover_url: result.media.find((asset) => asset.kind === "cover")?.preview_url ?? null,
           template: workshop.template,
+          theme: resolveSiteTheme(workshop.site_theme),
           services: result.services
             .filter((service) => service.active)
             .map((service) => ({
@@ -75,6 +78,7 @@ function WorkshopSitePreviewPage() {
         };
         setSite(data);
         setSavedTemplate(data.template);
+        setSavedTheme(data.theme);
       })
       .catch((cause) => {
         if (active)
@@ -93,8 +97,9 @@ function WorkshopSitePreviewPage() {
     setSaving(true);
     setError("");
     try {
-      await saveTemplate({ data: { template: site.template } });
+      await saveDesign({ data: { template: site.template, theme: site.theme } });
       setSavedTemplate(site.template);
+      setSavedTheme(site.theme);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível salvar o modelo.");
     } finally {
@@ -163,9 +168,15 @@ function WorkshopSitePreviewPage() {
               onTemplateChange={(template) =>
                 setSite((current) => (current ? { ...current, template } : current))
               }
+              onThemeChange={(theme) =>
+                setSite((current) => (current ? { ...current, theme } : current))
+              }
               onSaveTemplate={() => void onSaveTemplate()}
               saving={saving}
-              saved={savedTemplate === site.template}
+              saved={
+                savedTemplate === site.template &&
+                JSON.stringify(savedTheme) === JSON.stringify(site.theme)
+              }
             />
             <div className="mt-7 flex flex-wrap justify-between gap-3">
               <Link

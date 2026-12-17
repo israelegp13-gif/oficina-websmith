@@ -39,11 +39,12 @@
 
 ## Fase 4 — Motor de templates
 - [ ] Schema versionado.
-- [ ] Template Essencial.
-- [ ] Template Profissional.
-- [ ] Template Premium.
-- [ ] Troca sem perda de dados.
-- [ ] Testes responsivos e acessibilidade.
+- [x] Aprovar e implementar a primeira versão do sistema híbrido: Essencial, Profissional e Premium.
+- [x] Criar cinco paletas predefinidas e personalização manual de cores e tipografia.
+- [x] Criar migração versionada para persistir o tema por oficina; aplicação no banco ainda pendente.
+- [x] Conectar a mesma configuração à prévia e ao renderer público.
+- [x] Manter dados e tema independentes da troca de template.
+- [ ] Executar typecheck, lint, testes, build e revisão visual responsiva/acessível.
 
 ## Fase 5 — Publicação
 - [ ] Resolver subdomínio para tenant.
