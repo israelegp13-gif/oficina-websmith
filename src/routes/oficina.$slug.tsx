@@ -15,7 +15,10 @@ export const Route = createFileRoute("/oficina/$slug")({
       { title: loaderData?.seoTitle ?? "Site da oficina" },
       { name: "description", content: loaderData?.seoDescription ?? "Conheça nossa oficina." },
       { property: "og:title", content: loaderData?.seoTitle ?? "Site da oficina" },
-      { property: "og:description", content: loaderData?.seoDescription ?? "Conheça nossa oficina." },
+      {
+        property: "og:description",
+        content: loaderData?.seoDescription ?? "Conheça nossa oficina.",
+      },
     ],
   }),
   component: PublicWorkshopPage,

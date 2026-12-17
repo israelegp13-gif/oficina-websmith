@@ -5,7 +5,11 @@ import { contrastTextColor, resolveSiteTheme } from "@/lib/site-theme";
 import type { SiteData } from "@/lib/site-data";
 import type { CSSProperties } from "react";
 
-type Props = { site: SiteData; mode: "live" | "preview"; onWhatsAppClick?: (() => void) | undefined };
+type Props = {
+  site: SiteData;
+  mode: "live" | "preview";
+  onWhatsAppClick?: (() => void) | undefined;
+};
 
 function ContactButton({
   site,
