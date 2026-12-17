@@ -566,7 +566,7 @@ export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
   useEffect(() => {
     const root = rootRef.current;
     if (!root || !("IntersectionObserver" in window)) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
     const elements = root.querySelectorAll<HTMLElement>("[data-scroll-reveal]");
     if (!elements.length) return;
