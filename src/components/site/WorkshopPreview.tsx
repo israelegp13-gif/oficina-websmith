@@ -39,7 +39,8 @@ export function WorkshopPreview({
         <div className="mb-4">
           <p className="text-sm font-semibold text-[#111820]">Escolha a experiência do site</p>
           <p className="mt-1 text-xs text-[#64748B]">
-            Três composições distintas: Essencial (direto), Profissional (assimétrico) e Premium (editorial). Seus dados permanecem os mesmos ao trocar de modelo.
+            Três composições distintas: Essencial (direto), Profissional (assimétrico) e Premium
+            (editorial). Seus dados permanecem os mesmos ao trocar de modelo.
           </p>
         </div>
         <div className="grid gap-3 md:grid-cols-3">
