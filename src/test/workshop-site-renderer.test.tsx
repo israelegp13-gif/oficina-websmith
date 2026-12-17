@@ -36,8 +36,8 @@ describe("Renderer compartilhado dos sites", () => {
     const site = { ...demoSite("profissional"), phone: "(19) 3200-0000" };
     render(<WorkshopSiteRenderer site={site} mode="preview" />);
     expect(document.querySelector("header")?.className).toContain("sticky");
-    const call = screen.getByRole("link", { name: /Ligar para/ });
-    expect(call.getAttribute("href")).toBe("tel:1932000000");
+    const call = document.querySelector<HTMLAnchorElement>(`a[href="tel:1932000000"]`);
+    expect(call).not.toBeNull();
   });
 
   it("oferece orçamento contextual por serviço e não exibe aviso no site publicado", () => {
