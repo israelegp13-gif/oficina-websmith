@@ -3,23 +3,34 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { WorkshopSiteRenderer } from "@/components/site/WorkshopSiteRenderer";
 import { demoSite } from "@/lib/demo-data";
 import type { TemplateId } from "@/lib/site";
-import { DEFAULT_SITE_THEME, contrastRatio, paletteTheme, resolveSiteTheme } from "@/lib/site-theme";
+import {
+  DEFAULT_SITE_THEME,
+  contrastRatio,
+  paletteTheme,
+  resolveSiteTheme,
+} from "@/lib/site-theme";
 
 const mocks = vi.hoisted(() => ({ send: vi.fn() }));
 vi.mock("@tanstack/react-start", async (original) => ({
   ...(await original<typeof import("@tanstack/react-start")>()),
   useServerFn: () => mocks.send,
 }));
-beforeEach(() => { vi.clearAllMocks(); mocks.send.mockResolvedValue({ ok: true }); });
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.send.mockResolvedValue({ ok: true });
+});
 afterEach(cleanup);
 
 describe("Renderer compartilhado dos sites", () => {
-  it.each<TemplateId>(["essencial", "profissional", "premium"])("renderiza o template %s com os dados da oficina", (template) => {
-    render(<WorkshopSiteRenderer site={demoSite(template)} mode="preview" />);
-    expect(screen.getAllByText("Centro Automotivo Braga").length).toBeGreaterThan(0);
-    expect(screen.getByText("Revisão completa")).toBeInTheDocument();
-    expect(screen.getByText(/Prévia privada/)).toBeInTheDocument();
-  });
+  it.each<TemplateId>(["essencial", "profissional", "premium"])(
+    "renderiza o template %s com os dados da oficina",
+    (template) => {
+      render(<WorkshopSiteRenderer site={demoSite(template)} mode="preview" />);
+      expect(screen.getAllByText("Centro Automotivo Braga").length).toBeGreaterThan(0);
+      expect(screen.getByText("Revisão completa")).toBeInTheDocument();
+      expect(screen.getByText(/Prévia privada/)).toBeInTheDocument();
+    },
+  );
   it("mantém a chamada de contato e não exibe aviso no site publicado", () => {
     const site = { ...demoSite("essencial"), whatsapp: "(19) 99999-0000" };
     const { unmount } = render(<WorkshopSiteRenderer site={site} mode="preview" />);

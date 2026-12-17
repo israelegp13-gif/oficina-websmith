@@ -30,7 +30,9 @@ describe("Formulário de contato", () => {
     render(<LeadForm slug="oficina-teste" mode="preview" />);
     fillValidLead();
     fireEvent.click(screen.getByRole("button", { name: "Enviar mensagem" }));
-    expect(await screen.findByText("Isto é uma prévia: nenhuma mensagem foi enviada.")).toBeVisible();
+    expect(
+      await screen.findByText("Isto é uma prévia: nenhuma mensagem foi enviada."),
+    ).toBeVisible();
     expect(mocks.send).not.toHaveBeenCalled();
   });
 
@@ -38,7 +40,11 @@ describe("Formulário de contato", () => {
     render(<LeadForm slug="oficina-teste" mode="live" />);
     fillValidLead();
     fireEvent.click(screen.getByRole("button", { name: "Enviar mensagem" }));
-    expect(await screen.findByText("A oficina recebeu seu contato e vai responder pelo telefone informado.")).toBeVisible();
+    expect(
+      await screen.findByText(
+        "A oficina recebeu seu contato e vai responder pelo telefone informado.",
+      ),
+    ).toBeVisible();
     expect(mocks.send).toHaveBeenCalledWith({
       data: expect.objectContaining({
         slug: "oficina-teste",
@@ -49,7 +55,10 @@ describe("Formulário de contato", () => {
   });
 
   it("mostra falha do servidor sem apagar a mensagem", async () => {
-    mocks.send.mockResolvedValue({ ok: false, error: "Este site não está recebendo mensagens no momento." });
+    mocks.send.mockResolvedValue({
+      ok: false,
+      error: "Este site não está recebendo mensagens no momento.",
+    });
     render(<LeadForm slug="oficina-teste" mode="live" />);
     fillValidLead();
     fireEvent.click(screen.getByRole("button", { name: "Enviar mensagem" }));

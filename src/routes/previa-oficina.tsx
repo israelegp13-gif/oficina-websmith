@@ -168,10 +168,15 @@ function WorkshopSitePreviewPage() {
               onTemplateChange={(template) =>
                 setSite((current) => (current ? { ...current, template } : current))
               }
-              onThemeChange={(theme) => setSite((current) => (current ? { ...current, theme } : current))}
+              onThemeChange={(theme) =>
+                setSite((current) => (current ? { ...current, theme } : current))
+              }
               onSaveTemplate={() => void onSaveTemplate()}
               saving={saving}
-              saved={savedTemplate === site.template && JSON.stringify(savedTheme) === JSON.stringify(site.theme)}
+              saved={
+                savedTemplate === site.template &&
+                JSON.stringify(savedTheme) === JSON.stringify(site.theme)
+              }
             />
             <div className="mt-7 flex flex-wrap justify-between gap-3">
               <Link

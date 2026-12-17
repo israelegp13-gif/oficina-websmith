@@ -227,7 +227,6 @@ export const saveWorkshopTemplate = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
-
 export const saveWorkshopDesign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data) => z.object({ template: templateIdSchema, theme: siteThemeSchema }).parse(data))
