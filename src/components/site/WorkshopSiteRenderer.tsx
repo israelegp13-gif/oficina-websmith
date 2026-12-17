@@ -268,7 +268,7 @@ function SectionHeading({
 }: {
   eyebrow: string;
   title: string;
-  copy?: string;
+  copy?: string | undefined;
 }) {
   return (
     <div className="mb-8 max-w-2xl">
