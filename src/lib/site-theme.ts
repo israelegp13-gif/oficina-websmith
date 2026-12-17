@@ -124,7 +124,13 @@ function channel(hex: string, offset: number) {
   const value = parseInt(hex.slice(offset, offset + 2), 16) / 255;
   return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 }
-export function contrastTextColor(background: string): "#FFFFFF" | "#111820" {\n  return contrastRatio("#FFFFFF", background) >= contrastRatio("#111820", background)\n    ? "#FFFFFF"\n    : "#111820";\n}\n\nexport function contrastRatio(foreground: string, background: string): number {
+export function contrastTextColor(background: string): "#FFFFFF" | "#111820" {
+  return contrastRatio("#FFFFFF", background) >= contrastRatio("#111820", background)
+    ? "#FFFFFF"
+    : "#111820";
+}
+
+export function contrastRatio(foreground: string, background: string): number {
   const luminance = (hex: string) =>
     0.2126 * channel(hex, 1) + 0.7152 * channel(hex, 3) + 0.0722 * channel(hex, 5);
   const a = luminance(foreground),
