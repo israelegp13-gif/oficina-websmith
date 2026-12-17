@@ -24,7 +24,7 @@ describe("Validação da publicação", () => {
   it.each(["owner", "editor"] as const)("permite publicar para membership %s", async (role) => {
     const membership = fakeQuery({ data: { workshop_id: "workshop-a", role }, error: null });
     const read = fakeQuery({
-      data: { name: "Oficina", slug: "oficina", whatsapp: "19999990000", phone: null },
+      data: { name: "Oficina", slug: "oficina", whatsapp: "19999990000", phone: null, status: "draft", published_at: null },
       error: null,
     });
     const services = fakeQuery({ data: null, error: null, count: 1 });
@@ -86,5 +86,41 @@ describe("Validação da publicação", () => {
     const result = await updateWorkshopPublication(context(db), "unpublish", now);
     expect(result).toMatchObject({ ok: false, code: "failed" });
     errorSpy.mockRestore();
+  });
+});
+
+
+describe("Integridade da publicação", () => {
+  it("preserva published_at ao publicar novamente um site já publicado", async () => {
+    const originalDate = "2026-11-01T09:00:00.000Z";
+    const membership = fakeQuery({ data: { workshop_id: "workshop-a", role: "owner" }, error: null });
+    const read = fakeQuery({
+      data: {
+        name: "Oficina",
+        slug: "oficina",
+        whatsapp: "19999990000",
+        phone: null,
+        status: "published",
+        published_at: originalDate,
+      },
+      error: null,
+    });
+    const services = fakeQuery({ data: null, error: null, count: 1 });
+    const update = fakeQuery({
+      data: { slug: "oficina", status: "published", published_at: originalDate },
+      error: null,
+    });
+    const db = fakeDatabase({ workshop_members: membership, workshops: [read, update], services });
+
+    const result = await updateWorkshopPublication(context(db), "publish", now);
+
+    expect(result).toMatchObject({
+      ok: true,
+      workshop: { status: "published", published_at: originalDate },
+    });
+    expect(update.update).toHaveBeenCalledWith({
+      status: "published",
+      published_at: originalDate,
+    });
   });
 });
