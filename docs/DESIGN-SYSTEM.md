@@ -117,3 +117,31 @@ A direção aprovada é **híbrida**: os três modelos compartilham tokens, padr
 A camada de tema é independente do template e dos dados da oficina. Ela oferece paletas prontas e personalização manual de cores e tipografia. O renderer resolve configurações ausentes ou inválidas para a paleta padrão azul-oficina. A prévia e o site publicado usam o mesmo renderer e o mesmo tema persistido em `workshops.site_theme`.
 
 Paletas iniciais: Azul oficina, Clássica, Racing, Técnica e Clean. A configuração é versionada (`version: 1`) para permitir evolução sem misturar preferências visuais com conteúdo comercial.
+
+
+## Direção visual dos sites públicos — Automotive Precision
+
+Os sites das oficinas usam uma linguagem visual automotiva de precisão: fotografia de oficina/veículo como elemento principal, superfícies profundas, acento técnico configurável e CTAs de contato claramente identificáveis.
+
+### Composição por plano
+- **Essencial:** hero compacto, proposta direta, foto de apoio e lista objetiva de serviços. Prioriza carregamento rápido e contato.
+- **Profissional:** hero assimétrico com imagem dominante, grade de serviços, banner de manutenção preventiva, diferenciais e contato.
+- **Premium:** hero editorial de grande escala, fotografia como protagonista, hierarquia tipográfica expressiva, serviços em destaque, narrativa da oficina, galeria e conversão.
+
+### Tokens de site
+- `--site-bg`, `--site-primary`, `--site-surface`, `--site-accent`, `--site-text`, `--site-muted`.
+- WhatsApp usa verde semântico dedicado (`#16A34A)), independente do acento da marca, para manter o reconhecimento da ação.
+- Botões e links devem ter foco visível, estado ativo e área de toque confortável.
+- Contraste mínimo WCAG AA como referência; não usar texto sobre fotografia sem camada de contraste.
+
+### Conversão e conteúdo
+- Cada serviço pode abrir uma conversa de WhatsApp com o nome daquele serviço já preenchido.
+- Informações opcionais (galeria, endereço, diferenciais) só aparecem quando cadastradas; não inventar métricas, garantias ou credenciais.
+- A manutenção preventiva é um bloco editorial de conteúdo, não uma promessa de serviço específico.
+- Formulário de contato continua disponível como alternativa ao WhatsApp.
+
+### Movimento e acessibilidade
+- Header sticky com navegação móvel acessível e seção ativa.
+- Microinterações rápidas, focadas em feedback, sem animações contínuas decorativas.
+- Respeitar `prefers-reduced-motion`; evitar parallax e rastreamento do cursor que prejudiquem desempenho ou navegação.
+- Imagens fora do hero usam carregamento lazy; imagem principal prioriza carregamento.
