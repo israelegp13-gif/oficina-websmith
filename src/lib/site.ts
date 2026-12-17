@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 export const TEMPLATES = [
-  { id: "essencial", name: "Essencial", short: "Direto e informativo" },
-  { id: "profissional", name: "Profissional", short: "Diferenciais e captação" },
-  { id: "premium", name: "Premium", short: "Composição editorial" },
+  { id: "essencial", name: "Essencial", short: "Compacto, rápido e objetivo. Ideal para apresentar serviços e facilitar o primeiro contato." },
+  { id: "profissional", name: "Profissional", short: "Hero assimétrico, serviços em destaque e faixa de manutenção preventiva." },
+  { id: "premium", name: "Premium", short: "Experiência editorial com fotografia dominante, narrativa visual e conversão avançada." },
 ] as const;
 export type TemplateId = (typeof TEMPLATES)[number]["id"];
 export const templateIdSchema = z.enum(["essencial", "profissional", "premium"]);
