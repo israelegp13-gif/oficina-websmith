@@ -4,7 +4,7 @@ import { leadSchema, slugSchema } from "./site";
 import type { PublicSiteResult } from "./site-data";
 
 export const getPublicSite = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.object({ slug: z.string().max(60) }).parse(data))
+  .inputValidator((data) => z.object({ slug: slugSchema }).strict().parse(data))
   .handler(async ({ data }): Promise<PublicSiteResult> => {
     const { readPublicSite } = await import("./public-site.server");
     return readPublicSite(data.slug);
