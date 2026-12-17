@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { LeadForm } from "@/components/site/LeadForm";
 import { formatAddress, hoursSummary, whatsappLink } from "@/lib/site";
-import { contrastTextColor, resolveSiteTheme } from "@/lib/site-theme";
+import { resolveSiteTheme } from "@/lib/site-theme";
 import type { SiteData, SiteService } from "@/lib/site-data";
 import type { CSSProperties } from "react";
 
@@ -38,8 +38,8 @@ const NAV_ITEMS = [
   { href: "#contato", label: "Contato" },
 ];
 
-const WHATSAPP = "#16A34A";
-const WHATSAPP_HOVER = "#15803D";
+const WHATSAPP = "#15803D";
+const WHATSAPP_HOVER = "#166534";
 
 function serviceIcon(name: string): LucideIcon {
   const value = name.toLocaleLowerCase("pt-BR");
@@ -67,7 +67,7 @@ function ContactButton({
     site.whatsapp,
     message ?? `Olá! Encontrei a ${site.name} pelo site e gostaria de solicitar um orçamento.`,
   );
-  const className = `group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold text-white shadow-lg shadow-emerald-950/20 transition-[transform,background-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400 motion-reduce:transform-none ${compact ? "min-h-10 px-4 text-xs" : ""}`;
+  const className = `group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold text-white shadow-lg shadow-emerald-950/20 transition-[transform,background-color,box-shadow] duration-150 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400 motion-reduce:transform-none ${compact ? "min-h-10 px-4 text-xs" : ""}`;
   const style = { backgroundColor: WHATSAPP };
   if (link) {
     return (
@@ -248,7 +248,7 @@ function ServiceCard({ site, service, index, compact, onWhatsAppClick }: { site:
       {!compact && <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--site-muted)] transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />}
     </>
   );
-  const className = `group flex min-h-full items-start gap-4 rounded-2xl border border-white/10 p-4 transition-[border-color,background-color,transform] duration-200 hover:-translate-y-1 hover:border-[var(--site-accent)]/45 hover:bg-white/[0.06] active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-accent)] motion-reduce:transform-none ${compact ? "bg-white/[0.025] py-3" : "bg-[var(--site-surface)]/55 p-5"}`;
+  const className = `group flex min-h-full items-start gap-4 rounded-2xl border border-white/10 p-4 transition-[border-color,background-color,transform] duration-200 motion-reduce:transition-none hover:-translate-y-1 hover:border-[var(--site-accent)]/45 hover:bg-white/[0.06] active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-accent)] motion-reduce:transform-none ${compact ? "bg-white/[0.025] py-3" : "bg-[var(--site-surface)]/55 p-5"}`;
   if (href) return <a href={href} target="_blank" rel="noreferrer" onClick={onWhatsAppClick} aria-label={`Solicitar orçamento para ${service.name} pelo WhatsApp`} className={className}>{content}</a>;
   return <a href="#contato" className={className} aria-label={`Consultar sobre ${service.name}`}>{content}</a>;
 }
@@ -339,7 +339,7 @@ export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
   } as CSSProperties;
 
   return (
-    <div id="inicio" style={css} className="min-w-0 overflow-hidden scroll-smooth [scrollbar-color:var(--site-accent)_var(--site-bg)]">
+    <div id="inicio" style={css} className="min-w-0 overflow-hidden motion-safe:scroll-smooth [scrollbar-color:var(--site-accent)_var(--site-bg)]">
       <SiteHeader site={site} onWhatsAppClick={onWhatsAppClick} premium={isPremium} />
 
       {isPremium ? (
