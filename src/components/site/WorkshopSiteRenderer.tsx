@@ -1,8 +1,28 @@
-import { MapPin, Wrench, ArrowUpRight, Clock3, ShieldCheck, Gauge } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  ArrowUpRight,
+  CalendarCheck,
+  CarFront,
+  CheckCircle2,
+  Clock3,
+  Disc3,
+  Droplets,
+  Gauge,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Phone,
+  ShieldCheck,
+  Snowflake,
+  Wrench,
+  X,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import { LeadForm } from "@/components/site/LeadForm";
 import { formatAddress, hoursSummary, whatsappLink } from "@/lib/site";
 import { contrastTextColor, resolveSiteTheme } from "@/lib/site-theme";
-import type { SiteData } from "@/lib/site-data";
+import type { SiteData, SiteService } from "@/lib/site-data";
 import type { CSSProperties } from "react";
 
 type Props = {
@@ -11,21 +31,45 @@ type Props = {
   onWhatsAppClick?: (() => void) | undefined;
 };
 
+const NAV_ITEMS = [
+  { href: "#inicio", label: "Início" },
+  { href: "#servicos", label: "Serviços" },
+  { href: "#sobre", label: "Sobre" },
+  { href: "#contato", label: "Contato" },
+];
+
+const WHATSAPP = "#16A34A";
+const WHATSAPP_HOVER = "#15803D";
+
+function serviceIcon(name: string): LucideIcon {
+  const value = name.toLocaleLowerCase("pt-BR");
+  if (/freio|disco|pastilha/.test(value)) return Disc3;
+  if (/ar.?condicionado|climatiza/.test(value)) return Snowflake;
+  if (/elétr|eletrôn|bateria|injeção/.test(value)) return Zap;
+  if (/óleo|filtro|lubrifica/.test(value)) return Droplets;
+  if (/diagnóstico|scanner|motor|revisão/.test(value)) return Gauge;
+  if (/suspensão|direção|alinhamento|pneu/.test(value)) return CarFront;
+  return Wrench;
+}
+
 function ContactButton({
   site,
   onWhatsAppClick,
+  message,
+  compact = false,
 }: {
   site: SiteData;
   onWhatsAppClick?: (() => void) | undefined;
+  message?: string;
+  compact?: boolean;
 }) {
-  const link = whatsappLink(site.whatsapp, `Olá! Encontrei a ${site.name} pelo site.`);
-  const className =
-    "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold shadow-lg transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
-  const style = {
-    backgroundColor: "var(--site-accent)",
-    color: contrastTextColor(site.theme.colors.accent),
-  };
-  if (link)
+  const link = whatsappLink(
+    site.whatsapp,
+    message ?? `Olá! Encontrei a ${site.name} pelo site e gostaria de solicitar um orçamento.`,
+  );
+  const className = `group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold text-white shadow-lg shadow-emerald-950/20 transition-[transform,background-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400 motion-reduce:transform-none ${compact ? "min-h-10 px-4 text-xs" : ""}`;
+  const style = { backgroundColor: WHATSAPP };
+  if (link) {
     return (
       <a
         href={link}
@@ -33,181 +77,255 @@ function ContactButton({
         rel="noreferrer"
         onClick={onWhatsAppClick}
         style={style}
+        onMouseEnter={(event) => (event.currentTarget.style.backgroundColor = WHATSAPP_HOVER)}
+        onMouseLeave={(event) => (event.currentTarget.style.backgroundColor = WHATSAPP)}
         className={className}
       >
-        Falar pelo WhatsApp <ArrowUpRight className="h-4 w-4" />
+        <MessageCircle className="h-4 w-4" />
+        {compact ? "Pedir orçamento" : "Orçamento pelo WhatsApp"}
+        <ArrowUpRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
       </a>
     );
-  if (site.phone)
+  }
+  if (site.phone) {
     return (
       <a href={`tel:${site.phone.replace(/[^0-9+]/g, "")}`} style={style} className={className}>
-        Ligar para a oficina <ArrowUpRight className="h-4 w-4" />
+        <Phone className="h-4 w-4" /> Ligar para a oficina
       </a>
     );
+  }
   return (
-    <span className="inline-flex min-h-12 items-center rounded-xl bg-slate-200 px-5 text-sm font-semibold text-slate-600">
-      Contato não informado
-    </span>
+    <a href="#contato" className="inline-flex min-h-12 items-center rounded-xl bg-slate-200 px-5 text-sm font-semibold text-slate-700">
+      Fale com a oficina
+    </a>
   );
 }
-function Cover({ site, className = "" }: { site: SiteData; className?: string }) {
+
+function Cover({ site, className = "", priority = false }: { site: SiteData; className?: string; priority?: boolean }) {
   return site.cover_url ? (
     <img
       src={site.cover_url}
-      alt={`Imagem de ${site.name}`}
+      alt={`Estrutura e serviços da ${site.name}`}
       width={1600}
       height={1000}
-      fetchPriority="high"
+      fetchPriority={priority ? "high" : "auto"}
+      loading={priority ? "eager" : "lazy"}
       className={`h-full w-full object-cover ${className}`}
     />
   ) : (
     <div
-      className={`flex h-full min-h-56 items-center justify-center bg-[var(--site-surface)] text-sm text-[var(--site-muted)] ${className}`}
+      aria-hidden="true"
+      className={`relative flex h-full min-h-64 items-center justify-center overflow-hidden ${className}`}
+      style={{
+        background:
+          "radial-gradient(ellipse at 72% 35%, color-mix(in srgb, var(--site-accent) 35%, transparent), transparent 42%), linear-gradient(135deg, var(--site-primary), var(--site-bg) 72%)",
+      }}
     >
-      Adicione uma foto da sua oficina
+      <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px)", backgroundSize: "36px 36px" }} />
+      <div className="relative flex h-28 w-28 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-[var(--site-accent)] shadow-2xl">
+        <Gauge className="h-14 w-14" strokeWidth={1.1} />
+      </div>
     </div>
   );
 }
-function Services({ site, compact = false }: { site: SiteData; compact?: boolean }) {
-  if (!site.services.length)
-    return (
-      <p className="text-sm" style={{ color: "var(--site-muted)" }}>
-        Os serviços cadastrados aparecerão aqui.
-      </p>
+
+function SiteHeader({ site, onWhatsAppClick, premium = false }: { site: SiteData; onWhatsAppClick?: (() => void) | undefined; premium?: boolean }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [active, setActive] = useState("#inicio");
+
+  useEffect(() => {
+    const sections = NAV_ITEMS.map(({ href }) => document.querySelector(href)).filter(
+      (section): section is Element => section !== null,
     );
+    if (!("IntersectionObserver" in window) || sections.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setActive(`#${visible.target.id}`);
+      },
+      { rootMargin: "-22% 0px -62% 0px", threshold: [0, 0.15, 0.4] },
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  const linkClass = (href: string) =>
+    `relative py-2 text-sm font-semibold transition-colors duration-150 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-[var(--site-accent)] after:transition-transform after:duration-200 ${active === href ? "text-white after:scale-x-100" : "text-white/65 after:scale-x-0 hover:text-white"}`;
+
   return (
-    <div
-      className={compact ? "divide-y divide-white/10" : "grid gap-3 sm:grid-cols-2 lg:grid-cols-3"}
-    >
-      {site.services.map((service, index) => (
-        <article
-          key={service.id}
-          className={
-            compact
-              ? "flex items-start gap-4 py-4"
-              : "rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition-colors hover:bg-white/[0.08]"
-          }
+    <header className={`sticky top-0 z-40 border-b border-white/10 backdrop-blur-xl ${premium ? "bg-slate-950/75" : "bg-[color-mix(in_srgb,var(--site-primary)_94%,transparent)]"}`}>
+      <div className="mx-auto flex min-h-[76px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+        <a href="#inicio" className="flex min-w-0 items-center gap-3" aria-label={`Início — ${site.name}`}>
+          {site.logo_url ? (
+            <img src={site.logo_url} alt={`Logo de ${site.name}`} width={150} height={48} className="h-10 max-w-36 object-contain" />
+          ) : (
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: "var(--site-surface)", color: "var(--site-accent)" }}>
+              <Wrench className="h-5 w-5" />
+            </span>
+          )}
+          <span className="truncate text-base font-extrabold tracking-tight">{site.name}</span>
+        </a>
+        <nav aria-label="Navegação principal" className="hidden items-center gap-7 lg:flex">
+          {NAV_ITEMS.map((item) => (
+            <a key={item.href} href={item.href} aria-current={active === item.href ? "location" : undefined} className={linkClass(item.href)}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <div className="hidden sm:block">
+          <ContactButton site={site} onWhatsAppClick={onWhatsAppClick} compact />
+        </div>
+        <button
+          type="button"
+          aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-site-navigation"
+          onClick={() => setMenuOpen((open) => !open)}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-accent)] lg:hidden"
         >
-          <span
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold"
-            style={{ backgroundColor: "var(--site-primary)", color: "var(--site-accent)" }}
-          >
-            {String(index + 1).padStart(2, "0")}
-          </span>
-          <div className="min-w-0">
-            <h3 className="font-semibold">{service.name}</h3>
-            {service.description && (
-              <p className="mt-1 text-sm leading-6" style={{ color: "var(--site-muted)" }}>
-                {service.description}
-              </p>
-            )}
-            {service.price_note && (
-              <p className="mt-2 text-xs font-semibold" style={{ color: "var(--site-accent)" }}>
-                {service.price_note}
-              </p>
-            )}
+          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+      </div>
+      {menuOpen && (
+        <nav id="mobile-site-navigation" aria-label="Navegação móvel" className="border-t border-white/10 bg-[var(--site-primary)] px-5 py-4 lg:hidden">
+          <div className="mx-auto grid max-w-7xl gap-1">
+            {NAV_ITEMS.map((item) => (
+              <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-3 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-white">
+                {item.label}
+              </a>
+            ))}
+            <div className="pt-2 sm:hidden">
+              <ContactButton site={site} onWhatsAppClick={onWhatsAppClick} />
+            </div>
           </div>
-        </article>
+        </nav>
+      )}
+    </header>
+  );
+}
+
+function SectionHeading({ eyebrow, title, copy }: { eyebrow: string; title: string; copy?: string }) {
+  return (
+    <div className="mb-8 max-w-2xl">
+      <p className="mb-3 flex items-center gap-3 text-xs font-bold tracking-[0.14em] text-[var(--site-accent)]">
+        <span className="h-px w-8 bg-[var(--site-accent)]" />
+        {eyebrow}
+      </p>
+      <h2 className="text-3xl font-extrabold leading-tight tracking-[-0.035em] sm:text-4xl">{title}</h2>
+      {copy && <p className="mt-3 max-w-xl text-sm leading-7 text-[var(--site-muted)] sm:text-base">{copy}</p>}
+    </div>
+  );
+}
+
+function Services({ site, compact = false, onWhatsAppClick }: { site: SiteData; compact?: boolean; onWhatsAppClick?: (() => void) | undefined }) {
+  if (!site.services.length) {
+    return <p className="text-sm text-[var(--site-muted)]">Os serviços cadastrados aparecerão aqui.</p>;
+  }
+  return (
+    <div className={compact ? "grid gap-2 sm:grid-cols-2" : "grid gap-3 sm:grid-cols-2 xl:grid-cols-3"}>
+      {site.services.map((service, index) => (
+        <ServiceCard key={service.id} site={site} service={service} index={index} compact={compact} onWhatsAppClick={onWhatsAppClick} />
       ))}
     </div>
   );
 }
-function SiteHeader({ site }: { site: SiteData }) {
-  return (
-    <header className="relative z-10 flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4 sm:px-8">
-      <a
-        href="#inicio"
-        className="flex min-w-0 items-center gap-3"
-        aria-label={`Início — ${site.name}`}
-      >
-        {site.logo_url ? (
-          <img
-            src={site.logo_url}
-            alt={`Logo de ${site.name}`}
-            width={150}
-            height={48}
-            className="h-10 max-w-36 object-contain"
-          />
-        ) : (
-          <span
-            className="flex h-10 w-10 items-center justify-center rounded-xl"
-            style={{ backgroundColor: "var(--site-primary)", color: "var(--site-accent)" }}
-          >
-            <Wrench className="h-5 w-5" />
-          </span>
-        )}
-        <span className="truncate text-base font-bold tracking-tight">{site.name}</span>
-      </a>
-      <nav
-        aria-label="Navegação principal"
-        className="hidden items-center gap-6 text-xs font-semibold sm:flex"
-      >
-        <a href="#servicos" className="opacity-80 transition-opacity hover:opacity-100">
-          Serviços
-        </a>
-        <a href="#sobre" className="opacity-80 transition-opacity hover:opacity-100">
-          Sobre
-        </a>
-        <a href="#contato" className="opacity-80 transition-opacity hover:opacity-100">
-          Contato
-        </a>
-      </nav>
-      <a
-        href="#contato"
-        className="inline-flex min-h-10 items-center rounded-lg px-4 text-xs font-bold"
-        style={{
-          backgroundColor: "var(--site-accent)",
-          color: contrastTextColor(site.theme.colors.accent),
-        }}
-      >
-        Orçamento
-      </a>
-    </header>
+
+function ServiceCard({ site, service, index, compact, onWhatsAppClick }: { site: SiteData; service: SiteService; index: number; compact: boolean; onWhatsAppClick?: (() => void) | undefined }) {
+  const Icon = serviceIcon(service.name);
+  const href = whatsappLink(site.whatsapp, `Olá! Gostaria de solicitar um orçamento para ${service.name} na ${site.name}.`);
+  const content = (
+    <>
+      <span className={`flex shrink-0 items-center justify-center rounded-xl text-[var(--site-accent)] transition-colors duration-150 group-hover:bg-[var(--site-accent)] group-hover:text-slate-950 ${compact ? "h-10 w-10 bg-white/[0.06]" : "h-12 w-12 bg-[var(--site-primary)]"}`}>
+        <Icon className="h-5 w-5" strokeWidth={1.8} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-bold tracking-tight">{service.name}</span>
+        {service.description && <span className="mt-1 block text-sm leading-6 text-[var(--site-muted)]">{service.description}</span>}
+        {service.price_note && <span className="mt-2 block text-xs font-semibold text-[var(--site-accent)]">{service.price_note}</span>}
+      </span>
+      {!compact && <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--site-muted)] transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />}
+    </>
   );
+  const className = `group flex min-h-full items-start gap-4 rounded-2xl border border-white/10 p-4 transition-[border-color,background-color,transform] duration-200 hover:-translate-y-1 hover:border-[var(--site-accent)]/45 hover:bg-white/[0.06] active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-accent)] motion-reduce:transform-none ${compact ? "bg-white/[0.025] py-3" : "bg-[var(--site-surface)]/55 p-5"}`;
+  if (href) return <a href={href} target="_blank" rel="noreferrer" onClick={onWhatsAppClick} aria-label={`Solicitar orçamento para ${service.name} pelo WhatsApp`} className={className}>{content}</a>;
+  return <a href="#contato" className={className} aria-label={`Consultar sobre ${service.name}`}>{content}</a>;
 }
+
 function About({ site }: { site: SiteData }) {
-  if (!site.description && !site.differentials.length) return null;
+  if (!site.description && !site.differentials.length && !site.specialties.length) return null;
   return (
-    <section
-      id="sobre"
-      className="grid gap-8 border-t border-white/10 px-5 py-12 sm:px-8 md:grid-cols-[.8fr_1.2fr]"
-    >
-      <div>
-        <p
-          className="text-xs font-bold uppercase tracking-[.2em]"
-          style={{ color: "var(--site-accent)" }}
-        >
-          Confiança em cada serviço
-        </p>
-        <h2 className="mt-3 text-2xl font-bold">Cuidado técnico, atendimento transparente.</h2>
-      </div>
-      <div>
-        {site.description && (
-          <p className="text-sm leading-7" style={{ color: "var(--site-muted)" }}>
-            {site.description}
-          </p>
-        )}
-        {site.differentials.length > 0 && (
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-            {site.differentials.map((item) => (
-              <li key={item} className="flex items-start gap-2 text-sm">
-                <ShieldCheck
-                  className="mt-0.5 h-4 w-4 shrink-0"
-                  style={{ color: "var(--site-accent)" }}
-                />
-                {item}
-              </li>
-            ))}
-          </ul>
-        )}
+    <section id="sobre" className="scroll-mt-24 border-t border-white/10 px-5 py-14 sm:px-8 lg:py-20">
+      <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+        <div>
+          <SectionHeading eyebrow="A oficina" title="Confiança construída em cada serviço." />
+          {site.city && <p className="flex items-center gap-2 text-sm text-[var(--site-muted)]"><MapPin className="h-4 w-4 text-[var(--site-accent)]" />{[site.city, site.state].filter(Boolean).join(" — ")}</p>}
+        </div>
+        <div>
+          {site.description && <p className="max-w-2xl text-base leading-8 text-[var(--site-muted)]">{site.description}</p>}
+          {site.differentials.length > 0 && (
+            <ul className="mt-7 grid gap-4 sm:grid-cols-2">
+              {site.differentials.map((item) => (
+                <li key={item} className="flex items-start gap-3 text-sm leading-6">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[var(--site-accent)]" />{item}
+                </li>
+              ))}
+            </ul>
+          )}
+          {site.specialties.length > 0 && <div className="mt-7 flex flex-wrap gap-2">{site.specialties.map((item) => <span key={item} className="rounded-full border border-white/15 px-3 py-2 text-xs font-medium text-[var(--site-muted)]">{item}</span>)}</div>}
+        </div>
       </div>
     </section>
   );
 }
-export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
-  const theme = resolveSiteTheme(site.theme);
+
+function PreventiveBanner({ site, onWhatsAppClick }: { site: SiteData; onWhatsAppClick?: (() => void) | undefined }) {
+  return (
+    <section className="px-5 py-8 sm:px-8 lg:py-12">
+      <div className="relative mx-auto flex max-w-7xl flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-[var(--site-primary)] sm:flex-row sm:items-center">
+        <div className="relative z-10 flex-1 p-6 sm:p-9 lg:p-12">
+          <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--site-accent)]/15 text-[var(--site-accent)]"><CalendarCheck className="h-5 w-5" /></span>
+          <p className="text-xs font-bold tracking-[0.14em] text-[var(--site-accent)]">CUIDE ANTES DE PRECISAR</p>
+          <h2 className="mt-3 max-w-lg text-2xl font-extrabold leading-tight tracking-[-0.03em] sm:text-3xl">Manutenção preventiva é tranquilidade na estrada.</h2>
+          <p className="mt-3 max-w-xl text-sm leading-7 text-[var(--site-muted)]">Revisões periódicas ajudam a identificar desgastes, preservar o desempenho e evitar surpresas no caminho.</p>
+          <div className="mt-6"><ContactButton site={site} onWhatsAppClick={onWhatsAppClick} compact /></div>
+        </div>
+        <div className="relative h-48 w-full shrink-0 sm:h-auto sm:min-h-[300px] sm:w-[38%]">
+          <Cover site={site} className="absolute inset-0" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[var(--site-primary)] via-[var(--site-primary)]/35 to-transparent sm:bg-gradient-to-r" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ContactSection({ site, mode, onWhatsAppClick }: { site: SiteData; mode: "live" | "preview"; onWhatsAppClick?: (() => void) | undefined }) {
   const address = formatAddress(site);
   const hours = hoursSummary(site.hours);
+  return (
+    <section id="contato" className="scroll-mt-24 border-t border-white/10 px-5 py-14 sm:px-8 lg:py-20">
+      <div className="mx-auto grid max-w-7xl gap-9 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+        <div>
+          <SectionHeading eyebrow="Vamos conversar" title="Seu próximo cuidado começa aqui." copy="Conte o que seu veículo precisa. Nossa equipe pode orientar você sobre o próximo passo." />
+          <div className="mt-6"><ContactButton site={site} onWhatsAppClick={onWhatsAppClick} /></div>
+          <div className="mt-8 space-y-4 text-sm text-[var(--site-muted)]">
+            {address && <p className="flex items-start gap-3"><MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[var(--site-accent)]" /><span>{address}</span></p>}
+            {site.phone && <p className="flex items-center gap-3"><Phone className="h-5 w-5 shrink-0 text-[var(--site-accent)]" /><a className="hover:text-white" href={`tel:${site.phone.replace(/[^0-9+]/g, "")}`}>{site.phone}</a></p>}
+            {site.email && <p className="flex items-center gap-3"><ArrowUpRight className="h-5 w-5 shrink-0 text-[var(--site-accent)]" /><a className="break-all hover:text-white" href={`mailto:${site.email}`}>{site.email}</a></p>}
+          </div>
+          {hours.length > 0 && <div className="mt-8 border-t border-white/10 pt-5"><h3 className="flex items-center gap-2 text-sm font-bold"><Clock3 className="h-4 w-4 text-[var(--site-accent)]" />Horário de funcionamento</h3><ul className="mt-3 grid gap-2 text-xs text-[var(--site-muted)] sm:grid-cols-2">{hours.map((item) => <li key={item}>{item}</li>)}</ul></div>}
+        </div>
+        <div className="rounded-2xl border border-white/10 bg-[var(--site-surface)]/65 p-4 sm:p-7"><LeadForm slug={site.slug} mode={mode} /></div>
+      </div>
+    </section>
+  );
+}
+
+export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
+  const theme = resolveSiteTheme(site.theme);
+  const isPremium = site.template === "premium";
+  const isProfessional = site.template === "profissional";
   const css = {
     "--site-primary": theme.colors.primary,
     "--site-accent": theme.colors.accent,
@@ -219,239 +337,93 @@ export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
     backgroundColor: theme.colors.background,
     color: theme.colors.text,
   } as CSSProperties;
+
   return (
-    <div id="inicio" style={css} className="min-w-0 overflow-hidden">
-      {site.template === "premium" ? (
-        <>
-          <div className="relative min-h-[520px]">
-            <Cover site={site} className="absolute inset-0" />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(90deg, var(--site-bg) 0%, color-mix(in srgb, var(--site-bg) 82%, transparent) 48%, transparent 100%)",
-              }}
-            />
-            <div className="relative">
-              <SiteHeader site={site} />
-            </div>
-            <div className="relative mx-auto flex min-h-[420px] max-w-7xl items-end px-5 pb-12 pt-16 sm:px-8 sm:pb-16">
-              <div className="max-w-3xl">
-                <p
-                  className="text-xs font-bold uppercase tracking-[.24em]"
-                  style={{ color: "var(--site-accent)" }}
-                >
-                  Excelência automotiva
-                </p>
-                <h1 className="mt-5 text-5xl font-black leading-[.98] tracking-[-.04em] sm:text-7xl">
-                  {site.tagline || site.name}
-                </h1>
-                {site.description && (
-                  <p
-                    className="mt-5 max-w-xl text-sm leading-7"
-                    style={{ color: "var(--site-muted)" }}
-                  >
-                    {site.description}
-                  </p>
-                )}
-                <div className="mt-7">
-                  <ContactButton site={site} onWhatsAppClick={onWhatsAppClick} />
-                </div>
-              </div>
+    <div id="inicio" style={css} className="min-w-0 overflow-hidden scroll-smooth [scrollbar-color:var(--site-accent)_var(--site-bg)]">
+      <SiteHeader site={site} onWhatsAppClick={onWhatsAppClick} premium={isPremium} />
+
+      {isPremium ? (
+        <section className="relative isolate min-h-[560px] overflow-hidden lg:min-h-[680px]">
+          <div className="absolute inset-y-0 right-0 w-full lg:w-[66%]">
+            <Cover site={site} className="absolute inset-0" priority />
+            <div className="absolute inset-0 bg-gradient-to-r from-[var(--site-bg)] via-[var(--site-bg)]/75 to-transparent lg:hidden" />
+            <div className="absolute inset-0 hidden bg-gradient-to-r from-[var(--site-bg)] via-[var(--site-bg)]/55 to-transparent lg:block" />
+            <div className="absolute inset-0 hidden bg-gradient-to-t from-[var(--site-bg)]/55 to-transparent lg:block" />
+          </div>
+          <div className="relative mx-auto flex min-h-[560px] max-w-7xl items-end px-5 pb-14 pt-24 sm:px-8 lg:min-h-[680px] lg:items-center lg:pb-20">
+            <div className="max-w-2xl">
+              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/20 px-3 py-2 text-xs font-semibold text-white/85 backdrop-blur"><span className="h-2 w-2 rounded-full bg-[var(--site-accent)]" />Atendimento especializado{site.city ? ` · ${site.city}` : ""}</p>
+              <h1 className="max-w-3xl text-5xl font-black leading-[0.98] tracking-[-0.055em] sm:text-6xl lg:text-7xl">{site.tagline || site.name}</h1>
+              {site.description && <p className="mt-6 max-w-xl text-base leading-7 text-white/75 sm:text-lg">{site.description}</p>}
+              <div className="mt-8 flex flex-wrap items-center gap-3"><ContactButton site={site} onWhatsAppClick={onWhatsAppClick} /><a href="#servicos" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/20 bg-white/[0.06] px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-accent)]">Conhecer serviços <ArrowUpRight className="h-4 w-4" /></a></div>
+              <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-xs font-medium text-white/65">{site.specialties.slice(0, 3).map((item) => <span key={item} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[var(--site-accent)]" />{item}</span>)}</div>
             </div>
           </div>
-          <section id="servicos" className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p
-                  className="text-xs font-bold uppercase tracking-[.2em]"
-                  style={{ color: "var(--site-accent)" }}
-                >
-                  Especialidades
-                </p>
-                <h2 className="mt-2 text-3xl font-bold">Serviços com padrão elevado.</h2>
-              </div>
-              <span className="text-xs" style={{ color: "var(--site-muted)" }}>
-                01 — {String(site.services.length).padStart(2, "0")}
-              </span>
+          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-[var(--site-bg)] to-transparent" />
+        </section>
+      ) : isProfessional ? (
+        <section className="relative isolate overflow-hidden bg-[var(--site-primary)]">
+          <div className="mx-auto grid min-h-[480px] max-w-7xl lg:grid-cols-[0.92fr_1.08fr]">
+            <div className="relative z-10 flex flex-col justify-center px-5 py-14 sm:px-8 lg:py-20">
+              <p className="mb-4 flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-[var(--site-accent)]"><Wrench className="h-4 w-4" />Mecânica e cuidado automotivo</p>
+              <h1 className="max-w-xl text-4xl font-extrabold leading-[1.04] tracking-[-0.045em] sm:text-5xl lg:text-6xl">{site.tagline || site.name}</h1>
+              {site.description && <p className="mt-5 max-w-lg text-sm leading-7 text-[var(--site-muted)] sm:text-base">{site.description}</p>}
+              <div className="mt-7"><ContactButton site={site} onWhatsAppClick={onWhatsAppClick} /></div>
+              {site.city && <p className="mt-7 flex items-center gap-2 text-xs text-[var(--site-muted)]"><MapPin className="h-4 w-4 text-[var(--site-accent)]" />{[site.neighborhood, site.city, site.state].filter(Boolean).join(" · ")}</p>}
             </div>
-            <Services site={site} />
-          </section>
-          <About site={site} />
-        </>
-      ) : site.template === "profissional" ? (
-        <>
-          <div style={{ backgroundColor: "var(--site-primary)" }}>
-            <SiteHeader site={site} />
-            <section className="grid min-h-[400px] md:grid-cols-[.9fr_1.1fr]">
-              <div className="flex flex-col justify-center px-5 py-12 sm:px-8 md:py-16">
-                <p
-                  className="text-xs font-bold uppercase tracking-[.2em]"
-                  style={{ color: "var(--site-accent)" }}
-                >
-                  Manutenção e performance
-                </p>
-                <h1 className="mt-4 text-4xl font-extrabold leading-tight sm:text-5xl">
-                  {site.tagline || site.name}
-                </h1>
-                {site.description && (
-                  <p
-                    className="mt-4 max-w-lg text-sm leading-7"
-                    style={{ color: "var(--site-muted)" }}
-                  >
-                    {site.description}
-                  </p>
-                )}
-                <div className="mt-7">
-                  <ContactButton site={site} onWhatsAppClick={onWhatsAppClick} />
-                </div>
-              </div>
-              <div className="min-h-64">
-                <Cover site={site} />
-              </div>
-            </section>
+            <div className="relative min-h-[300px] overflow-hidden lg:min-h-[520px]">
+              <Cover site={site} className="absolute inset-0" priority />
+              <div className="absolute inset-0 bg-gradient-to-t from-[var(--site-primary)]/65 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[var(--site-primary)]/60 lg:via-transparent lg:to-transparent" />
+              <div className="absolute bottom-6 right-6 hidden rounded-2xl border border-white/20 bg-slate-950/55 p-4 backdrop-blur-md lg:block"><Gauge className="h-7 w-7 text-[var(--site-accent)]" /><p className="mt-2 text-xs font-semibold text-white">Precisão em cada detalhe</p></div>
+            </div>
           </div>
-          <section id="servicos" className="px-5 py-12 sm:px-8">
-            <div className="mb-6 flex items-end justify-between gap-4">
-              <div>
-                <p
-                  className="text-xs font-bold uppercase tracking-[.2em]"
-                  style={{ color: "var(--site-accent)" }}
-                >
-                  O que fazemos
-                </p>
-                <h2 className="mt-2 text-2xl font-bold">Serviços e especialidades</h2>
-              </div>
-              <Gauge className="h-8 w-8" style={{ color: "var(--site-accent)" }} />
-            </div>
-            {site.specialties.length > 0 && (
-              <div className="mb-6 flex flex-wrap gap-2">
-                {site.specialties.map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-full border border-white/10 px-3 py-2 text-xs"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
-            )}
-            <Services site={site} />
-          </section>
-          <About site={site} />
-        </>
+        </section>
       ) : (
-        <>
-          <div style={{ backgroundColor: "var(--site-primary)" }}>
-            <SiteHeader site={site} />
-            <section className="grid gap-6 px-5 py-8 sm:px-8 sm:py-10 md:grid-cols-[1fr_.8fr] md:items-center">
-              <div>
-                <p
-                  className="text-xs font-bold uppercase tracking-[.2em]"
-                  style={{ color: "var(--site-accent)" }}
-                >
-                  Oficina mecânica
-                </p>
-                <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl">
-                  {site.tagline || site.name}
-                </h1>
-                {site.description && (
-                  <p className="mt-3 text-sm leading-6" style={{ color: "var(--site-muted)" }}>
-                    {site.description}
-                  </p>
-                )}
-                <div className="mt-5">
-                  <ContactButton site={site} onWhatsAppClick={onWhatsAppClick} />
-                </div>
-              </div>
-              <div className="h-48 overflow-hidden rounded-2xl border border-white/10 sm:h-64">
-                <Cover site={site} />
-              </div>
-            </section>
-          </div>
-          <section id="servicos" className="px-5 py-9 sm:px-8">
-            <h2 className="mb-4 text-xl font-bold">Nossos serviços</h2>
-            <Services site={site} compact />
-          </section>
-        </>
-      )}
-      {site.gallery.length > 0 && (
-        <section className="border-t border-white/10 px-5 py-10 sm:px-8">
-          <p
-            className="text-xs font-bold uppercase tracking-[.2em]"
-            style={{ color: "var(--site-accent)" }}
-          >
-            Estrutura e resultados
-          </p>
-          <h2 className="mb-5 mt-2 text-2xl font-bold">Conheça nossa oficina</h2>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            {site.gallery.map((image, index) => (
-              <img
-                key={image.url}
-                src={image.url}
-                alt={image.alt || `Foto ${index + 1} de ${site.name}`}
-                width={800}
-                height={600}
-                loading="lazy"
-                className="aspect-[4/3] w-full rounded-xl object-cover"
-              />
-            ))}
+        <section className="bg-[var(--site-primary)]">
+          <div className="mx-auto grid max-w-7xl gap-7 px-5 py-9 sm:px-8 sm:py-12 md:grid-cols-[1fr_0.8fr] md:items-center lg:gap-12 lg:py-16">
+            <div>
+              <p className="mb-3 text-xs font-bold tracking-[0.12em] text-[var(--site-accent)]">Oficina mecânica{site.city ? ` · ${site.city}` : ""}</p>
+              <h1 className="max-w-xl text-3xl font-extrabold leading-tight tracking-[-0.04em] sm:text-4xl">{site.tagline || site.name}</h1>
+              {site.description && <p className="mt-3 max-w-lg text-sm leading-6 text-[var(--site-muted)]">{site.description}</p>}
+              <div className="mt-5"><ContactButton site={site} onWhatsAppClick={onWhatsAppClick} compact /></div>
+            </div>
+            <div className="h-52 overflow-hidden rounded-2xl border border-white/10 sm:h-64 md:h-72"><Cover site={site} priority /></div>
           </div>
         </section>
       )}
-      <section id="contato" className="border-t border-white/10 px-5 py-12 sm:px-8">
-        <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-[.8fr_1.2fr]">
-          <div>
-            <p
-              className="text-xs font-bold uppercase tracking-[.2em]"
-              style={{ color: "var(--site-accent)" }}
-            >
-              Próximo passo
-            </p>
-            <h2 className="mt-3 text-3xl font-bold">Seu veículo merece atenção.</h2>
-            <p className="mt-3 text-sm leading-6" style={{ color: "var(--site-muted)" }}>
-              Fale com nossa equipe e conte o que você precisa.
-            </p>
-            <div className="mt-5">
-              <ContactButton site={site} onWhatsAppClick={onWhatsAppClick} />
-            </div>
-            {address && (
-              <p
-                className="mt-6 flex gap-2 text-xs leading-5"
-                style={{ color: "var(--site-muted)" }}
-              >
-                <MapPin className="h-4 w-4 shrink-0" />
-                {address}
-              </p>
-            )}
-            {hours.length > 0 && (
-              <div className="mt-5">
-                <h3 className="flex items-center gap-2 text-sm font-bold">
-                  <Clock3 className="h-4 w-4" />
-                  Funcionamento
-                </h3>
-                <ul className="mt-2 space-y-1 text-xs" style={{ color: "var(--site-muted)" }}>
-                  {hours.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
+
+      <main>
+        <section id="servicos" className="scroll-mt-24 mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:py-16">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionHeading eyebrow="O que fazemos" title={isPremium ? "Especialistas no cuidado do seu veículo." : "Serviços para seguir com confiança."} copy={isPremium ? "Soluções automotivas com atenção aos detalhes, do diagnóstico à manutenção." : undefined} />
+            {site.services.length > 0 && <span className="pb-8 text-xs text-[var(--site-muted)]">{site.services.length} {site.services.length === 1 ? "serviço cadastrado" : "serviços cadastrados"}</span>}
+          </div>
+          <Services site={site} compact={!isProfessional && !isPremium} onWhatsAppClick={onWhatsAppClick} />
+        </section>
+
+        {(isProfessional || isPremium) && <PreventiveBanner site={site} onWhatsAppClick={onWhatsAppClick} />}
+        <About site={site} />
+
+        {site.gallery.length > 0 && (
+          <section className="border-t border-white/10 px-5 py-12 sm:px-8 lg:py-16">
+            <div className="mx-auto max-w-7xl">
+              <SectionHeading eyebrow="Nossa estrutura" title="Um espaço preparado para cuidar do seu carro." />
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                {site.gallery.map((image, index) => (
+                  <img key={image.url} src={image.url} alt={image.alt || `Foto ${index + 1} da ${site.name}`} width={800} height={600} loading="lazy" className="aspect-[4/3] w-full rounded-2xl border border-white/10 object-cover transition-transform duration-300 hover:scale-[1.015] motion-reduce:transform-none" />
+                ))}
               </div>
-            )}
-          </div>
-          <div
-            className="rounded-2xl p-4 sm:p-6"
-            style={{ backgroundColor: "var(--site-surface)" }}
-          >
-            <LeadForm slug={site.slug} mode={mode} />
-          </div>
-        </div>
-      </section>
-      <footer
-        className="border-t border-white/10 px-5 py-5 text-center text-xs sm:px-8"
-        style={{ backgroundColor: "var(--site-primary)", color: "var(--site-muted)" }}
-      >
-        {site.name} · Todos os direitos reservados{" "}
-        {mode === "preview" && <span className="ml-2">· Prévia privada</span>}
+            </div>
+          </section>
+        )}
+
+        <ContactSection site={site} mode={mode} onWhatsAppClick={onWhatsAppClick} />
+      </main>
+
+      <footer className="border-t border-white/10 bg-[var(--site-primary)] px-5 py-7 text-center sm:px-8">
+        <p className="text-sm font-bold">{site.name}</p>
+        <p className="mt-2 text-xs text-[var(--site-muted)]">Cuidado automotivo com confiança.</p>
+        <p className="mt-4 text-[11px] text-[var(--site-muted)]">© {new Date().getFullYear()} {site.name}. Todos os direitos reservados.{mode === "preview" && <span className="ml-2">· Prévia privada</span>}</p>
       </footer>
     </div>
   );
