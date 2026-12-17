@@ -35,11 +35,12 @@ describe("Renderer compartilhado dos sites", () => {
   it("mantém a chamada de contato e não exibe aviso no site publicado", () => {
     const site = { ...demoSite("essencial"), whatsapp: "(19) 99999-0000" };
     const { unmount } = render(<WorkshopSiteRenderer site={site} mode="preview" />);
-    expect(screen.getByRole("link", { name: /Falar pelo WhatsApp/ })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /Falar pelo WhatsApp/ }).length).toBeGreaterThan(0);
     expect(screen.getByText(/Prévia privada/)).toBeInTheDocument();
     unmount();
     render(<WorkshopSiteRenderer site={site} mode="live" />);
     expect(screen.queryByText(/Prévia privada/)).toBeNull();
+    expect(screen.getAllByRole("link", { name: /Falar pelo WhatsApp/ }).length).toBeGreaterThan(0);
   });
 });
 
