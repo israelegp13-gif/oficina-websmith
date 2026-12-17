@@ -32,7 +32,7 @@ describe("Renderer compartilhado dos sites", () => {
       expect(screen.getByText(/Prévia privada/)).toBeInTheDocument();
     },
   );
-  it("oferece orçamento contextual por serviço e não exibe aviso no site publicado", () => {
+  it("mantém navegação e ligação acessíveis durante a rolagem", () => {\n    const site = { ...demoSite("profissional"), phone: "(19) 3200-0000" };\n    render(<WorkshopSiteRenderer site={site} mode="preview" />);\n    expect(screen.getByRole("banner").className).toContain("sticky");\n    const call = screen.getByRole("link", { name: "Ligar para Centro Automotivo Braga" });\n    expect(call.getAttribute("href")).toBe("tel:+1932000000");\n    expect(screen.getByRole("link", { name: /Solicitar orçamento para Revisão completa/ })).toBeInTheDocument();\n  });\n\n  it("oferece orçamento contextual por serviço e não exibe aviso no site publicado", () => {
     const site = { ...demoSite("essencial"), whatsapp: "(19) 99999-0000" };
     const { unmount } = render(<WorkshopSiteRenderer site={site} mode="preview" />);
     expect(screen.getAllByRole("link", { name: /Orçamento pelo WhatsApp/ }).length).toBeGreaterThan(
