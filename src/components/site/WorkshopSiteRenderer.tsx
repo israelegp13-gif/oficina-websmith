@@ -5,14 +5,14 @@ import { contrastTextColor, resolveSiteTheme } from "@/lib/site-theme";
 import type { SiteData } from "@/lib/site-data";
 import type { CSSProperties } from "react";
 
-type Props = { site: SiteData; mode: "live" | "preview"; onWhatsAppClick?: () => void };
+type Props = { site: SiteData; mode: "live" | "preview"; onWhatsAppClick?: (() => void) | undefined };
 
 function ContactButton({
   site,
   onWhatsAppClick,
 }: {
   site: SiteData;
-  onWhatsAppClick?: () => void;
+  onWhatsAppClick?: (() => void) | undefined;
 }) {
   const link = whatsappLink(site.whatsapp, `Olá! Encontrei a ${site.name} pelo site.`);
   const className =
@@ -153,7 +153,7 @@ function SiteHeader({ site }: { site: SiteData }) {
         className="inline-flex min-h-10 items-center rounded-lg px-4 text-xs font-bold"
         style={{
           backgroundColor: "var(--site-accent)",
-          color: contrastTextColor(theme.colors.accent),
+          color: contrastTextColor(site.theme.colors.accent),
         }}
       >
         Orçamento
