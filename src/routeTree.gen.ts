@@ -74,7 +74,6 @@ const ApiPublicMediaSplatRoute = ApiPublicMediaSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/oficina/$slug': typeof OficinaSlugRoute
-  '/oficina/$slug': typeof OficinaSlugRoute
   '/cadastro': typeof CadastroRoute
   '/configurar-oficina': typeof ConfigurarOficinaRoute
   '/entrar': typeof EntrarRoute
@@ -99,6 +98,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/oficina/$slug': typeof OficinaSlugRoute
   '/cadastro': typeof CadastroRoute
   '/configurar-oficina': typeof ConfigurarOficinaRoute
   '/entrar': typeof EntrarRoute
@@ -124,6 +124,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/oficina/$slug'
     | '/cadastro'
     | '/configurar-oficina'
     | '/entrar'
@@ -135,6 +136,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/oficina/$slug'
     | '/cadastro'
     | '/configurar-oficina'
     | '/entrar'
