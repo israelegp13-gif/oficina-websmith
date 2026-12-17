@@ -35,7 +35,9 @@ describe("Renderer compartilhado dos sites", () => {
   it("oferece orçamento contextual por serviço e não exibe aviso no site publicado", () => {
     const site = { ...demoSite("essencial"), whatsapp: "(19) 99999-0000" };
     const { unmount } = render(<WorkshopSiteRenderer site={site} mode="preview" />);
-    expect(screen.getAllByRole("link", { name: /Orçamento pelo WhatsApp/ }).length).toBeGreaterThan(0);\n    const serviceLink = screen.getByRole("link", { name: /Solicitar orçamento para Revisão completa/ });\n    expect(serviceLink.getAttribute("href")).toContain(encodeURIComponent("Revisão completa"));
+    expect(screen.getAllByRole("link", { name: /Orçamento pelo WhatsApp/ }).length).toBeGreaterThan(0);
+    const serviceLink = screen.getByRole("link", { name: /Solicitar orçamento para Revisão completa/ });
+    expect(serviceLink.getAttribute("href")).toContain(encodeURIComponent("Revisão completa"));
     expect(screen.getByText(/Prévia privada/)).toBeInTheDocument();
     unmount();
     render(<WorkshopSiteRenderer site={site} mode="live" />);
