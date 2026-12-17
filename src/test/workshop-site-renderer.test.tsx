@@ -32,6 +32,14 @@ describe("Renderer compartilhado dos sites", () => {
       expect(screen.getByText(/Prévia privada/)).toBeInTheDocument();
     },
   );
+  it("mantém navegação e ligação acessíveis durante a rolagem", () => {
+    const site = { ...demoSite("profissional"), phone: "(19) 3200-0000" };
+    render(<WorkshopSiteRenderer site={site} mode="preview" />);
+    expect(document.querySelector("header")?.className).toContain("sticky");
+    const call = document.querySelector<HTMLAnchorElement>(`a[href="tel:1932000000"]`);
+    expect(call).not.toBeNull();
+  });
+
   it("oferece orçamento contextual por serviço e não exibe aviso no site publicado", () => {
     const site = { ...demoSite("essencial"), whatsapp: "(19) 99999-0000" };
     const { unmount } = render(<WorkshopSiteRenderer site={site} mode="preview" />);

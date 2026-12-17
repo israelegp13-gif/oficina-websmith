@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   CalendarCheck,
@@ -12,7 +12,6 @@ import {
   Menu,
   MessageCircle,
   Phone,
-  ShieldCheck,
   Snowflake,
   Wrench,
   X,
@@ -100,6 +99,23 @@ function ContactButton({
       className="inline-flex min-h-12 items-center rounded-xl bg-slate-200 px-5 text-sm font-semibold text-slate-700"
     >
       Fale com a oficina
+    </a>
+  );
+}
+
+function FloatingCallButton({ site }: { site: SiteData }) {
+  if (!site.phone) return null;
+  const phone = site.phone.replace(/[^0-9+]/g, "");
+  if (!phone) return null;
+
+  return (
+    <a
+      href={`tel:${phone}`}
+      aria-label={`Ligar para ${site.name}`}
+      className="fixed bottom-5 right-4 z-[60] inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 bg-[#15803D] px-5 text-sm font-bold text-white shadow-[0_12px_32px_rgba(0,0,0,0.35)] transition-[transform,background-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:bg-[#166534] hover:shadow-xl active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 motion-reduce:transform-none motion-reduce:transition-none sm:bottom-6 sm:right-6"
+    >
+      <Phone className="h-4 w-4" />
+      Ligar para oficina
     </a>
   );
 }
@@ -271,7 +287,7 @@ function SectionHeading({
   copy?: string | undefined;
 }) {
   return (
-    <div className="mb-8 max-w-2xl">
+    <div className="mb-8 max-w-2xl" data-scroll-reveal>
       <p className="mb-3 flex items-center gap-3 text-xs font-bold tracking-[0.14em] text-[var(--site-accent)]">
         <span className="h-px w-8 bg-[var(--site-accent)]" />
         {eyebrow}
@@ -443,7 +459,7 @@ function PreventiveBanner({
   onWhatsAppClick?: (() => void) | undefined;
 }) {
   return (
-    <section className="px-5 py-8 sm:px-8 lg:py-12">
+    <section className="px-5 py-8 sm:px-8 lg:py-12" data-scroll-reveal>
       <div className="relative mx-auto flex max-w-7xl flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-[var(--site-primary)] sm:flex-row sm:items-center">
         <div className="relative z-10 flex-1 p-6 sm:p-9 lg:p-12">
           <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--site-accent)]/15 text-[var(--site-accent)]">
@@ -545,6 +561,35 @@ function ContactSection({
 }
 
 export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+    const elements = root.querySelectorAll<HTMLElement>("[data-scroll-reveal]");
+    if (!elements.length) return;
+
+    root.classList.add("site-reveal-ready");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+    );
+
+    elements.forEach((element) => observer.observe(element));
+    return () => {
+      observer.disconnect();
+      root.classList.remove("site-reveal-ready");
+    };
+  }, [site.slug, site.template]);
+
   const theme = resolveSiteTheme(site.theme);
   const isPremium = site.template === "premium";
   const isProfessional = site.template === "profissional";
@@ -563,10 +608,12 @@ export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
   return (
     <div
       id="inicio"
+      ref={rootRef}
       style={css}
-      className="min-w-0 overflow-hidden motion-safe:scroll-smooth [scrollbar-color:var(--site-accent)_var(--site-bg)]"
+      className={`min-w-0 overflow-x-clip motion-safe:scroll-smooth [scrollbar-color:var(--site-accent)_var(--site-bg)] ${site.phone ? "pb-16" : ""}`}
     >
       <SiteHeader site={site} onWhatsAppClick={onWhatsAppClick} premium={isPremium} />
+      <FloatingCallButton site={site} />
 
       {isPremium ? (
         <section className="relative isolate min-h-[560px] overflow-hidden lg:min-h-[680px]">
@@ -577,7 +624,7 @@ export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
             <div className="absolute inset-0 hidden bg-gradient-to-t from-[var(--site-bg)]/55 to-transparent lg:block" />
           </div>
           <div className="relative mx-auto flex min-h-[560px] max-w-7xl items-end px-5 pb-14 pt-24 sm:px-8 lg:min-h-[680px] lg:items-center lg:pb-20">
-            <div className="max-w-2xl">
+            <div className="max-w-2xl" data-scroll-reveal>
               <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/20 px-3 py-2 text-xs font-semibold text-white/85 backdrop-blur">
                 <span className="h-2 w-2 rounded-full bg-[var(--site-accent)]" />
                 Atendimento especializado{site.city ? ` · ${site.city}` : ""}
@@ -614,7 +661,10 @@ export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
       ) : isProfessional ? (
         <section className="relative isolate overflow-hidden bg-[var(--site-primary)]">
           <div className="mx-auto grid min-h-[480px] max-w-7xl lg:grid-cols-[0.92fr_1.08fr]">
-            <div className="relative z-10 flex flex-col justify-center px-5 py-14 sm:px-8 lg:py-20">
+            <div
+              className="relative z-10 flex flex-col justify-center px-5 py-14 sm:px-8 lg:py-20"
+              data-scroll-reveal
+            >
               <p className="mb-4 flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-[var(--site-accent)]">
                 <Wrench className="h-4 w-4" />
                 Mecânica e cuidado automotivo
@@ -650,7 +700,7 @@ export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
       ) : (
         <section className="bg-[var(--site-primary)]">
           <div className="mx-auto grid max-w-7xl gap-7 px-5 py-9 sm:px-8 sm:py-12 md:grid-cols-[1fr_0.8fr] md:items-center lg:gap-12 lg:py-16">
-            <div>
+            <div data-scroll-reveal>
               <p className="mb-3 text-xs font-bold tracking-[0.12em] text-[var(--site-accent)]">
                 Oficina mecânica{site.city ? ` · ${site.city}` : ""}
               </p>
@@ -712,7 +762,10 @@ export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
         <About site={site} />
 
         {site.gallery.length > 0 && (
-          <section className="border-t border-white/10 px-5 py-12 sm:px-8 lg:py-16">
+          <section
+            className="border-t border-white/10 px-5 py-12 sm:px-8 lg:py-16"
+            data-scroll-reveal
+          >
             <div className="mx-auto max-w-7xl">
               <SectionHeading
                 eyebrow="Nossa estrutura"
