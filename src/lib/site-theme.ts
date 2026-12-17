@@ -33,7 +33,7 @@ export const SITE_PALETTES = [
     description: "Preto e vermelho",
     colors: {
       primary: "#171717",
-      accent: "#E53935",
+      accent: "#D32F2F",
       surface: "#262626",
       background: "#101010",
       text: "#FAFAFA",
