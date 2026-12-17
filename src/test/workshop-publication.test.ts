@@ -24,7 +24,14 @@ describe("Validação da publicação", () => {
   it.each(["owner", "editor"] as const)("permite publicar para membership %s", async (role) => {
     const membership = fakeQuery({ data: { workshop_id: "workshop-a", role }, error: null });
     const read = fakeQuery({
-      data: { name: "Oficina", slug: "oficina", whatsapp: "19999990000", phone: null, status: "draft", published_at: null },
+      data: {
+        name: "Oficina",
+        slug: "oficina",
+        whatsapp: "19999990000",
+        phone: null,
+        status: "draft",
+        published_at: null,
+      },
       error: null,
     });
     const services = fakeQuery({ data: null, error: null, count: 1 });
@@ -48,8 +55,14 @@ describe("Validação da publicação", () => {
 
   it("bloqueia publicação incompleta antes de atualizar", async () => {
     const db = fakeDatabase({
-      workshop_members: fakeQuery({ data: { workshop_id: "workshop-a", role: "owner" }, error: null }),
-      workshops: fakeQuery({ data: { name: "Oficina", slug: "oficina", whatsapp: null, phone: null }, error: null }),
+      workshop_members: fakeQuery({
+        data: { workshop_id: "workshop-a", role: "owner" },
+        error: null,
+      }),
+      workshops: fakeQuery({
+        data: { name: "Oficina", slug: "oficina", whatsapp: null, phone: null },
+        error: null,
+      }),
       services: fakeQuery({ data: null, error: null, count: 0 }),
     });
     const result = await updateWorkshopPublication(context(db), "publish", now);
@@ -58,7 +71,10 @@ describe("Validação da publicação", () => {
   });
 
   it("despublica sem apagar dados e limpa published_at", async () => {
-    const membership = fakeQuery({ data: { workshop_id: "workshop-a", role: "owner" }, error: null });
+    const membership = fakeQuery({
+      data: { workshop_id: "workshop-a", role: "owner" },
+      error: null,
+    });
     const update = fakeQuery({
       data: { slug: "oficina", status: "draft", published_at: null },
       error: null,
@@ -80,7 +96,10 @@ describe("Validação da publicação", () => {
   it("não comunica sucesso quando o update falha", async () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const db = fakeDatabase({
-      workshop_members: fakeQuery({ data: { workshop_id: "workshop-a", role: "owner" }, error: null }),
+      workshop_members: fakeQuery({
+        data: { workshop_id: "workshop-a", role: "owner" },
+        error: null,
+      }),
       workshops: fakeQuery({ data: null, error: { message: "falha" } }),
     });
     const result = await updateWorkshopPublication(context(db), "unpublish", now);

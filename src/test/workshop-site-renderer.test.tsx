@@ -29,7 +29,9 @@ describe("Renderer compartilhado dos sites", () => {
   );
 
   it("identifica a prévia e não apresenta esse aviso no site público", () => {
-    const { unmount } = render(<WorkshopSiteRenderer site={demoSite("essencial")} mode="preview" />);
+    const { unmount } = render(
+      <WorkshopSiteRenderer site={demoSite("essencial")} mode="preview" />,
+    );
     expect(screen.getByText("Prévia privada · Ainda não publicado")).toBeInTheDocument();
     unmount();
     render(<WorkshopSiteRenderer site={demoSite("essencial")} mode="live" />);

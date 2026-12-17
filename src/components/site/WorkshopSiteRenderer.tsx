@@ -66,11 +66,15 @@ function CoverImage({ image, name }: { image: string | null; name: string }) {
 
 function Services({ site, variant }: { site: SiteData; variant: SiteData["template"] }) {
   if (!site.services.length) {
-    return <p className="text-sm text-slate-500">Os serviços cadastrados aparecerão nesta seção.</p>;
+    return (
+      <p className="text-sm text-slate-500">Os serviços cadastrados aparecerão nesta seção.</p>
+    );
   }
   return (
     <div
-      className={variant === "essencial" ? "divide-y divide-slate-200" : "grid gap-3 sm:grid-cols-2"}
+      className={
+        variant === "essencial" ? "divide-y divide-slate-200" : "grid gap-3 sm:grid-cols-2"
+      }
     >
       {site.services.map((service) => (
         <article
@@ -184,7 +188,10 @@ export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
             {site.specialties.length > 0 && (
               <div className="mb-5 flex flex-wrap gap-2">
                 {site.specialties.map((item) => (
-                  <span key={item} className="rounded-full bg-[#F3F5F7] px-3 py-1.5 text-xs text-[#475569]">
+                  <span
+                    key={item}
+                    className="rounded-full bg-[#F3F5F7] px-3 py-1.5 text-xs text-[#475569]"
+                  >
                     {item}
                   </span>
                 ))}
