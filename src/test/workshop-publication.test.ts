@@ -89,11 +89,13 @@ describe("Validação da publicação", () => {
   });
 });
 
-
 describe("Integridade da publicação", () => {
   it("preserva published_at ao publicar novamente um site já publicado", async () => {
     const originalDate = "2026-11-01T09:00:00.000Z";
-    const membership = fakeQuery({ data: { workshop_id: "workshop-a", role: "owner" }, error: null });
+    const membership = fakeQuery({
+      data: { workshop_id: "workshop-a", role: "owner" },
+      error: null,
+    });
     const read = fakeQuery({
       data: {
         name: "Oficina",
