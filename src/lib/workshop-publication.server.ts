@@ -22,7 +22,7 @@ export async function updateWorkshopPublication(
     const [workshopResult, servicesResult] = await Promise.all([
       context.supabase
         .from("workshops")
-        .select("name,slug,whatsapp,phone")
+        .select("name,slug,whatsapp,phone,status,published_at")
         .eq("id", membership.workshop_id)
         .maybeSingle(),
       context.supabase
@@ -53,7 +53,14 @@ export async function updateWorkshopPublication(
 
   const values =
     action === "publish"
-      ? { status: "published" as const, published_at: now.toISOString() }
+      ? {
+          status: "published" as const,
+          // Preserve the original publication date when a site is republished.
+          published_at:
+            workshopResult.data?.status === "published" && workshopResult.data.published_at
+              ? workshopResult.data.published_at
+              : now.toISOString(),
+        }
       : { status: "draft" as const, published_at: null };
   const { data: workshop, error } = await context.supabase
     .from("workshops")
