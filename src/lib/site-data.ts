@@ -35,5 +35,5 @@ export type SiteData = {
 
 export type PublicSiteResult =
   | { state: "published"; site: SiteData; seoTitle: string; seoDescription: string }
-  | { state: "unpublished"; name: string }
+  | { state: "unpublished" }
   | { state: "missing" };

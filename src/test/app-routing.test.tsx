@@ -14,4 +14,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches a public workshop by slug", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/oficina/oficina-central");
+
+    expect(matches.at(-1)?.routeId).toBe("/oficina/$slug");
+  });
 });

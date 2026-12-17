@@ -1,5 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
+import { formatAddress, isTemplateId, leadSchema, parseHours, slugSchema } from "./site";
+import type { PublicSiteResult } from "./site-data";
 
 export function publicClient() {
   const url = process.env["SUPABASE_URL"];
@@ -16,4 +20,163 @@ export function publicClient() {
       },
     },
   });
+}
+
+type Db = SupabaseClient<Database>;
+type LeadInput = z.infer<typeof leadSchema>;
+type EventInput = { slug: string; type: "visit" | "whatsapp_click" };
+
+const publicWorkshopColumns =
+  "id,slug,name,tagline,description,phone,whatsapp,email,instagram,facebook,street,neighborhood,city,state,postal_code,hours,specialties,differentials,logo_url,cover_url,template,seo_title,seo_description";
+
+export async function readPublicSite(
+  slugValue: string,
+  clients: { publicDb?: Db; adminDb?: Db } = {},
+): Promise<PublicSiteResult> {
+  const slug = slugValue.toLowerCase();
+  if (!slugSchema.safeParse(slug).success) return { state: "missing" };
+
+  const sb = clients.publicDb ?? publicClient();
+  const { data: workshop, error } = await sb
+    .from("workshops")
+    .select(publicWorkshopColumns)
+    .eq("slug", slug)
+    .eq("status", "published")
+    .maybeSingle();
+
+  if (error) {
+    console.error("readPublicSite workshop", error.message);
+    throw new Error("Não foi possível carregar o site.");
+  }
+
+  if (!workshop) {
+    const admin =
+      clients.adminDb ?? (await import("@/integrations/supabase/client.server")).supabaseAdmin;
+    const { data: draft, error: draftError } = await admin
+      .from("workshops")
+      .select("id")
+      .eq("slug", slug)
+      .maybeSingle();
+    if (draftError) {
+      console.error("readPublicSite publication state", draftError.message);
+      throw new Error("Não foi possível carregar o site.");
+    }
+    return draft ? { state: "unpublished" } : { state: "missing" };
+  }
+
+  const [servicesResult, mediaResult] = await Promise.all([
+    sb
+      .from("services")
+      .select("id,name,description,category,price_note")
+      .eq("workshop_id", workshop.id)
+      .eq("active", true)
+      .order("position")
+      .order("created_at"),
+    sb
+      .from("media_assets")
+      .select("url,alt")
+      .eq("workshop_id", workshop.id)
+      .eq("kind", "gallery")
+      .order("created_at"),
+  ]);
+
+  if (servicesResult.error || mediaResult.error) {
+    console.error(
+      "readPublicSite content",
+      servicesResult.error?.message ?? mediaResult.error?.message,
+    );
+    throw new Error("Não foi possível carregar o site.");
+  }
+
+  const place = formatAddress({ city: workshop.city, state: workshop.state });
+  return {
+    state: "published",
+    site: {
+      slug: workshop.slug,
+      name: workshop.name,
+      tagline: workshop.tagline,
+      description: workshop.description,
+      phone: workshop.phone,
+      whatsapp: workshop.whatsapp,
+      email: workshop.email,
+      instagram: workshop.instagram,
+      facebook: workshop.facebook,
+      street: workshop.street,
+      neighborhood: workshop.neighborhood,
+      city: workshop.city,
+      state: workshop.state,
+      postal_code: workshop.postal_code,
+      hours: parseHours(workshop.hours),
+      specialties: workshop.specialties,
+      differentials: workshop.differentials,
+      logo_url: workshop.logo_url,
+      cover_url: workshop.cover_url,
+      template: isTemplateId(workshop.template) ? workshop.template : "essencial",
+      services: servicesResult.data ?? [],
+      gallery: mediaResult.data ?? [],
+    },
+    seoTitle:
+      workshop.seo_title || `${workshop.name}${place ? ` | Oficina em ${place}` : ""}`,
+    seoDescription:
+      workshop.seo_description ||
+      workshop.tagline ||
+      workshop.description?.slice(0, 160) ||
+      `Conheça os serviços da ${workshop.name}.`,
+  };
+}
+
+async function workshopIdForPublished(slug: string, db: Db): Promise<string | null> {
+  const { data, error } = await db
+    .from("workshops")
+    .select("id")
+    .eq("slug", slug)
+    .eq("status", "published")
+    .maybeSingle();
+  if (error) {
+    console.error("workshopIdForPublished", error.message);
+    throw new Error("Não foi possível validar o site.");
+  }
+  return data?.id ?? null;
+}
+
+export async function createPublicLead(data: LeadInput, db: Db = publicClient()) {
+  const id = await workshopIdForPublished(data.slug, db);
+  if (!id) {
+    return { ok: false as const, error: "Este site não está recebendo mensagens no momento." };
+  }
+
+  const { error } = await db.from("leads").insert({
+    workshop_id: id,
+    name: data.name,
+    phone: data.phone,
+    email: data.email || null,
+    message: data.message,
+    consent: true,
+  });
+  if (error) {
+    console.error("createPublicLead", error.message);
+    return {
+      ok: false as const,
+      error: "Não foi possível enviar agora. Tente novamente em instantes.",
+    };
+  }
+
+  const { error: eventError } = await db
+    .from("analytics_events")
+    .insert({ workshop_id: id, type: "form_submit" });
+  if (eventError) console.error("createPublicLead analytics", eventError.message);
+  return { ok: true as const };
+}
+
+export async function recordPublicEvent(data: EventInput, db: Db = publicClient()) {
+  const id = await workshopIdForPublished(data.slug, db);
+  if (!id) return { ok: false as const };
+  const { error } = await db
+    .from("analytics_events")
+    .insert({ workshop_id: id, type: data.type });
+  if (error) {
+    console.error("recordPublicEvent", error.message);
+    return { ok: false as const };
+  }
+  return { ok: true as const };
 }
