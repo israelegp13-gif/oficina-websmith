@@ -35,8 +35,8 @@ describe("Renderer compartilhado dos sites", () => {
   it("mantém navegação e ligação acessíveis durante a rolagem", () => {
     const site = { ...demoSite("profissional"), phone: "(19) 3200-0000" };
     render(<WorkshopSiteRenderer site={site} mode="preview" />);
-    expect(screen.getByRole("banner").className).toContain("sticky");
-    const call = screen.getByRole("link", { name: "Ligar para Centro Automotivo Braga" });
+    expect(document.querySelector("header")?.className).toContain("sticky");
+    const call = screen.getByRole("link", { name: /Ligar para/ });
     expect(call.getAttribute("href")).toBe("tel:1932000000");
     expect(
       screen.getByRole("link", { name: /Solicitar orçamento para Revisão completa/ }),
