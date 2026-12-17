@@ -4,6 +4,7 @@ import type { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { formatAddress, isTemplateId, leadSchema, parseHours, slugSchema } from "./site";
 import type { PublicSiteResult } from "./site-data";
+import { resolveSiteTheme } from "./site-theme";
 
 export function publicClient() {
   const url = process.env["SUPABASE_URL"];
@@ -27,7 +28,7 @@ type LeadInput = z.infer<typeof leadSchema>;
 type EventInput = { slug: string; type: "visit" | "whatsapp_click" };
 
 const publicWorkshopColumns =
-  "id,slug,name,tagline,description,phone,whatsapp,email,instagram,facebook,street,neighborhood,city,state,postal_code,hours,specialties,differentials,logo_url,cover_url,template,seo_title,seo_description";
+  "id,slug,name,tagline,description,phone,whatsapp,email,instagram,facebook,street,neighborhood,city,state,postal_code,hours,specialties,differentials,logo_url,cover_url,template,site_theme,seo_title,seo_description";
 
 export async function readPublicSite(
   slugValue: string,
@@ -112,6 +113,7 @@ export async function readPublicSite(
       logo_url: workshop.logo_url,
       cover_url: workshop.cover_url,
       template: isTemplateId(workshop.template) ? workshop.template : "essencial",
+      theme: resolveSiteTheme(workshop.site_theme),
       services: servicesResult.data ?? [],
       gallery: mediaResult.data ?? [],
     },
