@@ -39,11 +39,12 @@
 
 ## Fase 4 — Motor de templates
 - [ ] Schema versionado.
-- [ ] Template Essencial.
-- [ ] Template Profissional.
-- [ ] Template Premium.
-- [ ] Troca sem perda de dados.
-- [ ] Testes responsivos e acessibilidade.
+- [ ] Aprovar e implementar o sistema híbrido: Essencial, Profissional e Premium.
+- [ ] Criar paletas predefinidas e personalização manual de cores.
+- [ ] Persistir tema por oficina em configuração versionada (alteração gerenciada pelo Lovable).
+- [ ] Aplicar a mesma configuração na prévia e no site publicado.
+- [ ] Garantir troca de template sem perda de dados ou tema.
+- [ ] Testes responsivos, contraste, acessibilidade e reduced motion verificados.
 
 ## Fase 5 — Publicação
 - [ ] Resolver subdomínio para tenant.
