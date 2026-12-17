@@ -4,7 +4,7 @@ on:
   push:
     branches: [feat/workshop-onboarding-flow, feat/workshop-site-preview, feat/workshop-media-management, feat/template-themes-hybrid]
   pull_request:
-    branches: [main, chore/websmith-emil-design-engineering, feat/saas-foundation-auth-onboarding-v2, feat/workshop-onboarding-flow, feat/workshop-site-preview]
+    branches: [main, chore/websmith-emil-design-engineering, feat/saas-foundation-auth-onboarding-v2, feat/workshop-onboarding-flow, feat/workshop-site-preview, feat/template-themes-hybrid]
   workflow_dispatch:
     inputs:
       ref:
