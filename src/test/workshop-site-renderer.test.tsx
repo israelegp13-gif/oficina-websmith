@@ -5,7 +5,7 @@ import { demoSite } from "@/lib/demo-data";
 import type { TemplateId } from "@/lib/site";
 import {
   DEFAULT_SITE_THEME,
-  contrastRatio,
+  contrastRatio,\n  contrastTextColor,
   paletteTheme,
   resolveSiteTheme,
 } from "@/lib/site-theme";
@@ -50,6 +50,6 @@ describe("Temas de site", () => {
   it("retorna a paleta selecionada e mantém contraste legível", () => {
     const theme = paletteTheme("azul-oficina");
     expect(theme.paletteId).toBe("azul-oficina");
-    expect(contrastRatio(theme.colors.text, theme.colors.background)).toBeGreaterThan(4.5);
+    expect(contrastRatio(theme.colors.text, theme.colors.background)).toBeGreaterThan(4.5);\n    for (const palette of ["azul-oficina", "classica", "racing", "tecnica", "clean"] as const) {\n      const selected = paletteTheme(palette);\n      expect(contrastRatio(contrastTextColor(selected.colors.accent), selected.colors.accent)).toBeGreaterThanOrEqual(4.5);\n    }
   });
 });
