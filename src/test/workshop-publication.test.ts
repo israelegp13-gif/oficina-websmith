@@ -79,7 +79,18 @@ describe("Validação da publicação", () => {
       data: { slug: "oficina", status: "draft", published_at: null },
       error: null,
     });
-    const db = fakeDatabase({ workshop_members: membership, workshops: update });
+    const read = fakeQuery({
+      data: {
+        name: "Oficina",
+        slug: "oficina",
+        whatsapp: "19999990000",
+        phone: null,
+        status: "published",
+        published_at: now.toISOString(),
+      },
+      error: null,
+    });
+    const db = fakeDatabase({ workshop_members: membership, workshops: [read, update] });
     const result = await updateWorkshopPublication(context(db), "unpublish", now);
     expect(result).toMatchObject({ ok: true, workshop: { status: "draft" } });
     expect(update.update).toHaveBeenCalledWith({ status: "draft", published_at: null });
@@ -100,7 +111,20 @@ describe("Validação da publicação", () => {
         data: { workshop_id: "workshop-a", role: "owner" },
         error: null,
       }),
-      workshops: fakeQuery({ data: null, error: { message: "falha" } }),
+      workshops: [
+        fakeQuery({
+          data: {
+            name: "Oficina",
+            slug: "oficina",
+            whatsapp: "19999990000",
+            phone: null,
+            status: "published",
+            published_at: now.toISOString(),
+          },
+          error: null,
+        }),
+        fakeQuery({ data: null, error: { message: "falha" } }),
+      ],
     });
     const result = await updateWorkshopPublication(context(db), "unpublish", now);
     expect(result).toMatchObject({ ok: false, code: "failed" });
