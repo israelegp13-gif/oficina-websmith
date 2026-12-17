@@ -238,6 +238,7 @@ export type Database = {
           specialties: string[]
           state: string | null
           status: Database["public"]["Enums"]["workshop_status"]
+          site_theme: Json | null
           street: string | null
           tagline: string | null
           template: Database["public"]["Enums"]["site_template"]
