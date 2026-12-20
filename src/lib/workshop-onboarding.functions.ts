@@ -63,7 +63,7 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const membership = await getMembership(context);
-    let [workshopResult, themeResult, servicesResult, mediaResult] = await Promise.all([
+    const [initialWorkshopResult, themeResult, servicesResult, mediaResult] = await Promise.all([
       context.supabase
         .from("workshops")
         .select(
@@ -88,6 +88,7 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
         .order("created_at", { ascending: false }),
     ]);
 
+    let workshopResult = initialWorkshopResult;
     const googleMapsColumnsMissing = Boolean(
       workshopResult.error &&
       (workshopResult.error.code === "42703" ||
