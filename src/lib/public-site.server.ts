@@ -29,8 +29,6 @@ type EventInput = { slug: string; type: "visit" | "whatsapp_click" };
 
 const publicWorkshopColumns =
   "id,slug,name,tagline,description,phone,whatsapp,email,instagram,facebook,google_maps_url,google_place_id,street,neighborhood,city,state,postal_code,hours,specialties,differentials,logo_url,cover_url,template,site_theme,seo_title,seo_description";
-const publicWorkshopColumnsWithoutTheme = publicWorkshopColumns.replace(",site_theme", "");
-const publicWorkshopColumnsWithoutGoogleMaps = publicWorkshopColumns.replace(",google_maps_url,google_place_id", "");
 
 function isMissingGoogleMapsColumns(error: { code?: string; message?: string } | null) {
   return Boolean(
@@ -58,30 +56,28 @@ export async function readPublicSite(
   if (!slugSchema.safeParse(slug).success) return { state: "missing" };
 
   const sb = clients.publicDb ?? publicClient();
+  let selectedColumns = publicWorkshopColumns;
   let workshopResult = await sb
     .from("workshops")
-    .select(publicWorkshopColumns)
+    .select(selectedColumns)
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle();
 
-  const googleMapsColumnsMissing = isMissingGoogleMapsColumns(workshopResult.error);
-  if (googleMapsColumnsMissing) {
+  // Keep existing sites available while optional schema migrations are being applied.
+  for (let attempt = 0; attempt < 2 && workshopResult.error; attempt += 1) {
+    let fallbackColumns = selectedColumns;
+    if (isMissingGoogleMapsColumns(workshopResult.error)) {
+      fallbackColumns = fallbackColumns.replace(",google_maps_url,google_place_id", "");
+    }
+    if (isMissingSiteThemeColumn(workshopResult.error)) {
+      fallbackColumns = fallbackColumns.replace(",site_theme", "");
+    }
+    if (fallbackColumns === selectedColumns) break;
+    selectedColumns = fallbackColumns;
     workshopResult = (await sb
       .from("workshops")
-      .select(publicWorkshopColumnsWithoutGoogleMaps)
-      .eq("slug", slug)
-      .eq("status", "published")
-      .maybeSingle()) as typeof workshopResult;
-  }
-  if (isMissingSiteThemeColumn(workshopResult.error)) {
-    // Keep the public site available before optional theme or Maps migrations are applied.
-    const columns = googleMapsColumnsMissing
-      ? publicWorkshopColumnsWithoutGoogleMaps.replace(",site_theme", "")
-      : publicWorkshopColumnsWithoutTheme;
-    workshopResult = (await sb
-      .from("workshops")
-      .select(columns)
+      .select(selectedColumns)
       .eq("slug", slug)
       .eq("status", "published")
       .maybeSingle()) as typeof workshopResult;
