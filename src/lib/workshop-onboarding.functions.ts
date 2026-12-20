@@ -21,6 +21,10 @@ const setupSchema = workshopInfoSchema.extend(addressSchema.shape).extend({
   google_maps_url: googleMapsUrlSchema,
   google_place_id: z.string().trim().refine((value) => value === "" || googlePlaceIdSchema.safeParse(value).success, "Identificador do Google Maps inválido."),
   onboarding_step: z.number().int().min(1).max(4),
+}).superRefine((data, issue) => {
+  if (data.google_maps_url && !data.google_place_id) {
+    issue.addIssue({ code: "custom", path: ["google_maps_url"], message: "Busque e confirme o estabelecimento antes de salvar o link." });
+  }
 });
 
 const serviceInputSchema = serviceSchema.extend({
