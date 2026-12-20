@@ -65,7 +65,8 @@ export async function readPublicSite(
     .eq("status", "published")
     .maybeSingle();
 
-  if (isMissingGoogleMapsColumns(workshopResult.error)) {
+  const googleMapsColumnsMissing = isMissingGoogleMapsColumns(workshopResult.error);
+  if (googleMapsColumnsMissing) {
     workshopResult = (await sb
       .from("workshops")
       .select(publicWorkshopColumnsWithoutGoogleMaps)
@@ -75,7 +76,7 @@ export async function readPublicSite(
   }
   if (isMissingSiteThemeColumn(workshopResult.error)) {
     // Keep the public site available before optional theme or Maps migrations are applied.
-    const columns = isMissingGoogleMapsColumns(workshopResult.error)
+    const columns = googleMapsColumnsMissing
       ? publicWorkshopColumnsWithoutGoogleMaps.replace(",site_theme", "")
       : publicWorkshopColumnsWithoutTheme;
     workshopResult = (await sb
