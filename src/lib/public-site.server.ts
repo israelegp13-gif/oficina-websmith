@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database, Tables } from "@/integrations/supabase/types";
 import { formatAddress, isTemplateId, leadSchema, parseHours, slugSchema } from "./site";
 import type { PublicSiteResult } from "./site-data";
 import { resolveSiteTheme } from "./site-theme";
@@ -82,7 +82,8 @@ export async function readPublicSite(
       .eq("status", "published")
       .maybeSingle()) as typeof workshopResult;
   }
-  const { data: workshop, error } = workshopResult;
+  const { error } = workshopResult;
+  const workshop = workshopResult.data as Tables<"workshops"> | null;
 
   if (error) {
     console.error("readPublicSite workshop", error.message);
