@@ -86,6 +86,7 @@ export type GooglePlaceReview = {
   authorProfileUrl: string | null;
   authorPhotoUrl: string | null;
   googleMapsUrl: string | null;
+  isTranslated: boolean;
 };
 
 export type GooglePlaceDetails = GooglePlaceCandidate & {

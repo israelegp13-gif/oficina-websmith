@@ -85,8 +85,8 @@ type PlaceDetailsResponse = {
   googleMapsUri?: string;
   reviews?: Array<{
     rating?: number;
-    text?: { text?: string };
-    originalText?: { text?: string };
+    text?: { text?: string; languageCode?: string };
+    originalText?: { text?: string; languageCode?: string };
     relativePublishTimeDescription?: string;
     authorAttribution?: {
       displayName?: string;
@@ -107,6 +107,11 @@ function mapDetails(place: PlaceDetailsResponse): GooglePlaceDetails {
     authorProfileUrl: review.authorAttribution?.uri ?? null,
     authorPhotoUrl: review.authorAttribution?.photoUri ?? null,
     googleMapsUrl: review.googleMapsUri ?? place.googleMapsUri ?? null,
+    isTranslated: Boolean(
+      review.text?.languageCode &&
+      review.originalText?.languageCode &&
+      review.text.languageCode !== review.originalText.languageCode,
+    ),
   }));
   return {
     id,
