@@ -159,7 +159,9 @@ export const saveWorkshopSetup = createServerFn({ method: "POST" })
       if (profile.google_maps_url || profile.google_place_id) {
         throw new Error("A estrutura do Google Maps ainda não foi ativada no banco de dados. Aplique a migration 0003_workshop_google_maps.sql e tente novamente.");
       }
-      const { google_maps_url: _mapsUrl, google_place_id: _placeId, ...legacyProfile } = profile;
+      const { google_maps_url, google_place_id, ...legacyProfile } = profile;
+      void google_maps_url;
+      void google_place_id;
       const retry = await context.supabase
         .from("workshops")
         .update({ ...legacyProfile, onboarding_step })
