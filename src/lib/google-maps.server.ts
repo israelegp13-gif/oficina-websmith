@@ -109,8 +109,8 @@ function mapDetails(place: PlaceDetailsResponse): GooglePlaceDetails {
     googleMapsUrl: review.googleMapsUri ?? place.googleMapsUri ?? null,
     isTranslated: Boolean(
       review.text?.languageCode &&
-        review.originalText?.languageCode &&
-        review.text.languageCode !== review.originalText.languageCode,
+      review.originalText?.languageCode &&
+      review.text.languageCode !== review.originalText.languageCode,
     ),
   }));
   return {
