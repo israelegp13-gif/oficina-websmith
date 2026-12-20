@@ -14,6 +14,8 @@ const workshop = {
   email: "contato@oficina.test",
   instagram: null,
   facebook: null,
+  google_maps_url: null,
+  google_place_id: null,
   street: "Rua A, 10",
   neighborhood: "Centro",
   city: "Campinas",
@@ -55,7 +57,13 @@ describe("Leitura do site público", () => {
 
     expect(result.state).toBe("published");
     expect(result).toMatchObject({
-      site: { slug: "oficina-central", theme: DEFAULT_SITE_THEME, services: [{ name: "Freios" }] },
+      site: {
+        slug: "oficina-central",
+        theme: DEFAULT_SITE_THEME,
+        google_place_id: null,
+        google_maps_url: null,
+        services: [{ name: "Freios" }],
+      },
     });
     expect(workshops.eq).toHaveBeenCalledWith("status", "published");
   });

@@ -50,6 +50,8 @@ function WorkshopSitePreviewPage() {
           email: workshop.email,
           instagram: workshop.instagram,
           facebook: workshop.facebook,
+          google_maps_url: workshop.google_maps_url,
+          google_place_id: workshop.google_place_id,
           street: workshop.street,
           neighborhood: workshop.neighborhood,
           city: workshop.city,

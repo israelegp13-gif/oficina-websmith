@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database, Tables } from "@/integrations/supabase/types";
 import { formatAddress, isTemplateId, leadSchema, parseHours, slugSchema } from "./site";
 import type { PublicSiteResult } from "./site-data";
 import { resolveSiteTheme } from "./site-theme";
@@ -28,8 +28,16 @@ type LeadInput = z.infer<typeof leadSchema>;
 type EventInput = { slug: string; type: "visit" | "whatsapp_click" };
 
 const publicWorkshopColumns =
-  "id,slug,name,tagline,description,phone,whatsapp,email,instagram,facebook,street,neighborhood,city,state,postal_code,hours,specialties,differentials,logo_url,cover_url,template,site_theme,seo_title,seo_description";
-const publicWorkshopColumnsWithoutTheme = publicWorkshopColumns.replace(",site_theme", "");
+  "id,slug,name,tagline,description,phone,whatsapp,email,instagram,facebook,google_maps_url,google_place_id,street,neighborhood,city,state,postal_code,hours,specialties,differentials,logo_url,cover_url,template,site_theme,seo_title,seo_description";
+
+function isMissingGoogleMapsColumns(error: { code?: string; message?: string } | null) {
+  return Boolean(
+    error &&
+    (error.code === "42703" ||
+      error.message?.toLowerCase().includes("google_maps_url") ||
+      error.message?.toLowerCase().includes("google_place_id")),
+  );
+}
 
 function isMissingSiteThemeColumn(error: { code?: string; message?: string } | null) {
   return Boolean(
@@ -48,23 +56,34 @@ export async function readPublicSite(
   if (!slugSchema.safeParse(slug).success) return { state: "missing" };
 
   const sb = clients.publicDb ?? publicClient();
+  let selectedColumns = publicWorkshopColumns;
   let workshopResult = await sb
     .from("workshops")
-    .select(publicWorkshopColumns)
+    .select(selectedColumns)
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle();
 
-  if (isMissingSiteThemeColumn(workshopResult.error)) {
-    // Keep the public site available before the versioned theme migration is applied.
+  // Keep existing sites available while optional schema migrations are being applied.
+  for (let attempt = 0; attempt < 2 && workshopResult.error; attempt += 1) {
+    let fallbackColumns = selectedColumns;
+    if (isMissingGoogleMapsColumns(workshopResult.error)) {
+      fallbackColumns = fallbackColumns.replace(",google_maps_url,google_place_id", "");
+    }
+    if (isMissingSiteThemeColumn(workshopResult.error)) {
+      fallbackColumns = fallbackColumns.replace(",site_theme", "");
+    }
+    if (fallbackColumns === selectedColumns) break;
+    selectedColumns = fallbackColumns;
     workshopResult = (await sb
       .from("workshops")
-      .select(publicWorkshopColumnsWithoutTheme)
+      .select(selectedColumns)
       .eq("slug", slug)
       .eq("status", "published")
       .maybeSingle()) as typeof workshopResult;
   }
-  const { data: workshop, error } = workshopResult;
+  const { error } = workshopResult;
+  const workshop = workshopResult.data as Tables<"workshops"> | null;
 
   if (error) {
     console.error("readPublicSite workshop", error.message);
@@ -123,6 +142,8 @@ export async function readPublicSite(
       email: workshop.email,
       instagram: workshop.instagram,
       facebook: workshop.facebook,
+      google_maps_url: workshop.google_maps_url ?? null,
+      google_place_id: workshop.google_place_id ?? null,
       street: workshop.street,
       neighborhood: workshop.neighborhood,
       city: workshop.city,

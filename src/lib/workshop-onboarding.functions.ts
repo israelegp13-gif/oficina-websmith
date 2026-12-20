@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { siteThemeSchema } from "@/lib/site-theme";
+import { googleMapsUrlSchema, googlePlaceIdSchema } from "@/lib/google-maps";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   addressSchema,
@@ -12,13 +13,32 @@ import {
   workshopInfoSchema,
 } from "@/lib/site";
 
-const setupSchema = workshopInfoSchema.extend(addressSchema.shape).extend({
-  hours: hoursSchema,
-  specialties: z.array(z.string().trim().min(1).max(60)).max(20),
-  differentials: z.array(z.string().trim().min(1).max(100)).max(10),
-  template: z.enum(["essencial", "profissional", "premium"]),
-  onboarding_step: z.number().int().min(1).max(4),
-});
+const setupSchema = workshopInfoSchema
+  .extend(addressSchema.shape)
+  .extend({
+    hours: hoursSchema,
+    specialties: z.array(z.string().trim().min(1).max(60)).max(20),
+    differentials: z.array(z.string().trim().min(1).max(100)).max(10),
+    template: z.enum(["essencial", "profissional", "premium"]),
+    google_maps_url: googleMapsUrlSchema,
+    google_place_id: z
+      .string()
+      .trim()
+      .refine(
+        (value) => value === "" || googlePlaceIdSchema.safeParse(value).success,
+        "Identificador do Google Maps inválido.",
+      ),
+    onboarding_step: z.number().int().min(1).max(4),
+  })
+  .superRefine((data, issue) => {
+    if (data.google_maps_url && !data.google_place_id) {
+      issue.addIssue({
+        code: "custom",
+        path: ["google_maps_url"],
+        message: "Busque e confirme o estabelecimento antes de salvar o link.",
+      });
+    }
+  });
 
 const serviceInputSchema = serviceSchema.extend({
   id: z.string().uuid().optional(),
@@ -43,11 +63,11 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const membership = await getMembership(context);
-    const [workshopResult, themeResult, servicesResult, mediaResult] = await Promise.all([
+    const [initialWorkshopResult, themeResult, servicesResult, mediaResult] = await Promise.all([
       context.supabase
         .from("workshops")
         .select(
-          "id, name, slug, tagline, description, phone, whatsapp, email, instagram, facebook, street, neighborhood, city, state, postal_code, hours, specialties, differentials, template, logo_url, cover_url, onboarding_step, onboarding_done",
+          "id, name, slug, tagline, description, phone, whatsapp, email, instagram, facebook, street, neighborhood, city, state, postal_code, hours, specialties, differentials, template, logo_url, cover_url, google_maps_url, google_place_id, onboarding_step, onboarding_done",
         )
         .eq("id", membership.workshop_id)
         .maybeSingle(),
@@ -67,6 +87,27 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
         .eq("workshop_id", membership.workshop_id)
         .order("created_at", { ascending: false }),
     ]);
+
+    let workshopResult = initialWorkshopResult;
+    const googleMapsColumnsMissing = Boolean(
+      workshopResult.error &&
+      (workshopResult.error.code === "42703" ||
+        workshopResult.error.message.toLowerCase().includes("google_maps_url") ||
+        workshopResult.error.message.toLowerCase().includes("google_place_id")),
+    );
+    if (googleMapsColumnsMissing) {
+      const { data, error } = await context.supabase
+        .from("workshops")
+        .select(
+          "id, name, slug, tagline, description, phone, whatsapp, email, instagram, facebook, street, neighborhood, city, state, postal_code, hours, specialties, differentials, template, logo_url, cover_url, onboarding_step, onboarding_done",
+        )
+        .eq("id", membership.workshop_id)
+        .maybeSingle();
+      workshopResult = {
+        data: data ? { ...data, google_maps_url: null, google_place_id: null } : null,
+        error,
+      } as typeof workshopResult;
+    }
 
     const themeColumnMissing = Boolean(
       themeResult.error &&
@@ -117,13 +158,37 @@ export const saveWorkshopSetup = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const membership = await getMembership(context);
     const { onboarding_step, ...profile } = data;
-    const { error } = await context.supabase
+    const updateValues = {
+      ...profile,
+      google_maps_url: profile.google_maps_url || null,
+      google_place_id: profile.google_place_id || null,
+      onboarding_step,
+    };
+    let { error } = await context.supabase
       .from("workshops")
-      .update({
-        ...profile,
-        onboarding_step,
-      })
+      .update(updateValues)
       .eq("id", membership.workshop_id);
+
+    if (
+      error &&
+      (error.code === "42703" ||
+        error.message.includes("google_maps_url") ||
+        error.message.includes("google_place_id"))
+    ) {
+      if (profile.google_maps_url || profile.google_place_id) {
+        throw new Error(
+          "A estrutura do Google Maps ainda não foi ativada no banco de dados. Aplique a migration 0003_workshop_google_maps.sql e tente novamente.",
+        );
+      }
+      const { google_maps_url, google_place_id, ...legacyProfile } = profile;
+      void google_maps_url;
+      void google_place_id;
+      const retry = await context.supabase
+        .from("workshops")
+        .update({ ...legacyProfile, onboarding_step })
+        .eq("id", membership.workshop_id);
+      error = retry.error;
+    }
 
     if (error) {
       console.error("saveWorkshopSetup", error.message);

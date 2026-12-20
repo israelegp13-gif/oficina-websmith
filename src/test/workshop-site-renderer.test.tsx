@@ -40,6 +40,20 @@ describe("Renderer compartilhado dos sites", () => {
     expect(call).not.toBeNull();
   });
 
+  it("mostra mapa e avaliações do Google Maps quando a oficina vinculou um local", () => {
+    const site = {
+      ...demoSite("profissional"),
+      google_maps_url: "https://maps.app.goo.gl/example",
+      google_place_id: "ChIJN1t_tDeuEmsRUsoyG83frY4",
+    };
+    render(<WorkshopSiteRenderer site={site} mode="preview" />);
+    expect(
+      screen.getByTitle("Localização de Centro Automotivo Braga no Google Maps"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Encontre nossa oficina.")).toBeInTheDocument();
+    expect(screen.getByText("AVALIAÇÕES DE CLIENTES")).toBeInTheDocument();
+  });
+
   it("oferece orçamento contextual por serviço e não exibe aviso no site publicado", () => {
     const site = { ...demoSite("essencial"), whatsapp: "(19) 99999-0000" };
     const { unmount } = render(<WorkshopSiteRenderer site={site} mode="preview" />);

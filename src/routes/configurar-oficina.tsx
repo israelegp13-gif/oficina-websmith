@@ -1,13 +1,29 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, ArrowRight, Check, Eye, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Eye,
+  ExternalLink,
+  MapPin,
+  Plus,
+  Search,
+  Star,
+  Trash2,
+} from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import {
   WorkshopMediaManager,
   type WorkshopMediaAsset,
 } from "@/components/site/WorkshopMediaManager";
 import { Button } from "@/components/ui/button";
+import {
+  resolveWorkshopGoogleMapsLink,
+  getWorkshopGooglePlaceDetails,
+} from "@/lib/google-maps.functions";
+import type { GooglePlaceCandidate, GooglePlaceDetails } from "@/lib/google-maps";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
@@ -56,6 +72,8 @@ type Setup = {
   specialties: string[];
   differentials: string[];
   template: "essencial" | "profissional" | "premium";
+  google_maps_url: string;
+  google_place_id: string;
 };
 
 const emptySetup: Setup = {
@@ -77,6 +95,8 @@ const emptySetup: Setup = {
   specialties: [],
   differentials: [],
   template: "essencial",
+  google_maps_url: "",
+  google_place_id: "",
 };
 
 const fieldClass =
@@ -95,6 +115,8 @@ function WorkshopOnboarding() {
   const saveSetup = useServerFn(saveWorkshopSetup);
   const saveService = useServerFn(saveWorkshopService);
   const finishSetup = useServerFn(finishWorkshopOnboarding);
+  const resolveMapsLink = useServerFn(resolveWorkshopGoogleMapsLink);
+  const loadMapsDetails = useServerFn(getWorkshopGooglePlaceDetails);
   const [setup, setSetup] = useState<Setup>(emptySetup);
   const [services, setServices] = useState<Service[]>([]);
   const [media, setMedia] = useState<WorkshopMediaAsset[]>([]);
@@ -110,6 +132,10 @@ function WorkshopOnboarding() {
     price_note: "",
   });
   const [editingServiceId, setEditingServiceId] = useState<string | null>(null);
+  const [mapsLoading, setMapsLoading] = useState(false);
+  const [mapsError, setMapsError] = useState("");
+  const [mapsCandidates, setMapsCandidates] = useState<GooglePlaceCandidate[]>([]);
+  const [mapsPreview, setMapsPreview] = useState<GooglePlaceDetails | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -140,7 +166,18 @@ function WorkshopOnboarding() {
           specialties: w.specialties ?? [],
           differentials: w.differentials ?? [],
           template: w.template,
+          google_maps_url: toText(w.google_maps_url),
+          google_place_id: toText(w.google_place_id),
         });
+        if (w.google_place_id) {
+          void loadMapsDetails({ data: { placeId: w.google_place_id } })
+            .then((placeResult) => {
+              if (!active) return;
+              if (placeResult.ok) setMapsPreview(placeResult.place);
+              else setMapsError(placeResult.error);
+            })
+            .catch(() => undefined);
+        }
         setServices(result.services as Service[]);
         setMedia(result.media as WorkshopMediaAsset[]);
         setStep(Math.min(4, Math.max(1, w.onboarding_step ?? 1)));
@@ -153,10 +190,63 @@ function WorkshopOnboarding() {
     return () => {
       active = false;
     };
-  }, [loadSetup, navigate]);
+  }, [loadSetup, loadMapsDetails, navigate]);
 
   function update<K extends keyof Setup>(key: K, value: Setup[K]) {
     setSetup((current) => ({ ...current, [key]: value }));
+    if (key === "google_maps_url") {
+      setSetup((current) => ({ ...current, google_place_id: "" }));
+      setMapsCandidates([]);
+      setMapsPreview(null);
+      setMapsError("");
+    }
+  }
+
+  async function onFindGoogleMapsPlace() {
+    setMapsError("");
+    setMapsPreview(null);
+    setMapsCandidates([]);
+    setMapsLoading(true);
+    try {
+      const result = await resolveMapsLink({ data: { url: setup.google_maps_url } });
+      if (!result.ok) {
+        setMapsError(result.error);
+        return;
+      }
+      if (result.details) {
+        setMapsPreview(result.details);
+        update("google_place_id", result.details.id);
+      } else {
+        setMapsCandidates(result.candidates);
+      }
+    } catch (cause) {
+      setMapsError(
+        cause instanceof Error ? cause.message : "Não foi possível consultar o Google Maps.",
+      );
+    } finally {
+      setMapsLoading(false);
+    }
+  }
+
+  async function onSelectGoogleMapsPlace(candidate: GooglePlaceCandidate) {
+    setMapsError("");
+    setMapsLoading(true);
+    try {
+      const result = await loadMapsDetails({ data: { placeId: candidate.id } });
+      if (!result.ok) {
+        setMapsError(result.error);
+        return;
+      }
+      setMapsPreview(result.place);
+      update("google_place_id", result.place.id);
+      setMapsCandidates([]);
+    } catch (cause) {
+      setMapsError(
+        cause instanceof Error ? cause.message : "Não foi possível carregar os dados do local.",
+      );
+    } finally {
+      setMapsLoading(false);
+    }
   }
 
   async function persist(nextStep: number) {
@@ -447,6 +537,124 @@ function WorkshopOnboarding() {
                   O endereço e os horários ajudam o cliente a planejar a visita.
                 </p>
               </div>
+              <section className="rounded-xl border border-[#DCE5EC] bg-[#F8FAFC] p-4 sm:p-5">
+                <div className="flex items-start gap-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-[#4285F4] shadow-sm">
+                    <MapPin className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold text-[#111820]">
+                      Conectar localização do Google Maps
+                    </h3>
+                    <p className="mt-1 text-xs leading-5 text-[#64748B]">
+                      Cole o link compartilhado do perfil da sua oficina. O WebSmith identifica o
+                      local e mostra a nota e as avaliações disponíveis.
+                    </p>
+                  </div>
+                </div>
+                <label className="mt-4 block text-sm font-medium text-[#334155]">
+                  Link da oficina no Google Maps
+                  <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
+                    <Input
+                      type="url"
+                      value={setup.google_maps_url}
+                      onChange={(event) => update("google_maps_url", event.target.value)}
+                      placeholder="https://maps.app.goo.gl/..."
+                      className="h-11 min-w-0 flex-1 bg-white"
+                    />
+                    <Button
+                      type="button"
+                      onClick={() => void onFindGoogleMapsPlace()}
+                      disabled={mapsLoading || !setup.google_maps_url.trim()}
+                      className="h-11 shrink-0 bg-[#111820] text-white hover:bg-[#263746]"
+                    >
+                      <Search className="mr-2 h-4 w-4" />
+                      {mapsLoading ? "Buscando..." : "Buscar no Maps"}
+                    </Button>
+                  </div>
+                </label>
+                <p className="mt-2 text-[11px] leading-5 text-[#64748B]">
+                  No Google Maps, abra o perfil da oficina, toque em Compartilhar e copie o link.
+                </p>
+                {mapsError && (
+                  <p
+                    role="alert"
+                    className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+                  >
+                    {mapsError}
+                  </p>
+                )}
+                {mapsCandidates.length > 0 && (
+                  <div className="mt-4 space-y-2">
+                    <p className="text-xs font-semibold text-[#334155]">
+                      Confirme qual resultado é sua oficina:
+                    </p>
+                    {mapsCandidates.map((candidate) => (
+                      <button
+                        key={candidate.id}
+                        type="button"
+                        onClick={() => void onSelectGoogleMapsPlace(candidate)}
+                        disabled={mapsLoading}
+                        className="flex w-full items-start justify-between gap-3 rounded-lg border border-[#DCE5EC] bg-white p-3 text-left transition hover:border-[#FF6B35] disabled:opacity-60"
+                      >
+                        <span className="min-w-0">
+                          <span className="block text-sm font-semibold text-[#111820]">
+                            {candidate.name}
+                          </span>
+                          <span className="mt-1 block text-xs text-[#64748B]">
+                            {candidate.address}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-xs font-semibold text-[#E65322]">
+                          Selecionar
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {mapsPreview && (
+                  <div className="mt-4 rounded-lg border border-emerald-200 bg-white p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="flex items-center gap-2 text-xs font-semibold text-emerald-700">
+                          <Check className="h-4 w-4" /> Localização identificada
+                        </p>
+                        <h4 className="mt-2 text-sm font-bold text-[#111820]">
+                          {mapsPreview.name}
+                        </h4>
+                        <p className="mt-1 text-xs leading-5 text-[#64748B]">
+                          {mapsPreview.address}
+                        </p>
+                      </div>
+                      <MapPin className="h-5 w-5 shrink-0 text-emerald-600" />
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#475569]">
+                      {mapsPreview.rating !== null && (
+                        <span className="inline-flex items-center gap-1 font-semibold">
+                          <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                          {mapsPreview.rating.toFixed(1).replace(".", ",")}
+                        </span>
+                      )}
+                      <span>{mapsPreview.reviewCount.toLocaleString("pt-BR")} avaliações</span>
+                      <span className="text-emerald-700">Pronto para vincular ao site</span>
+                    </div>
+                    {mapsPreview.googleMapsUrl && (
+                      <a
+                        href={mapsPreview.googleMapsUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] hover:underline"
+                      >
+                        Conferir no Google Maps <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                    <p className="mt-3 text-[11px] leading-5 text-[#64748B]">
+                      O WebSmith salva apenas o link e o identificador do local. Nota e avaliações
+                      serão consultadas ao vivo e exibidas com os créditos do Google Maps.
+                    </p>
+                  </div>
+                )}
+              </section>
               <div className="grid gap-5 sm:grid-cols-2">
                 <label className={`${labelClass} sm:col-span-2`}>
                   Rua e número
