@@ -221,8 +221,6 @@ export type Database = {
           differentials: string[]
           email: string | null
           facebook: string | null
-          google_maps_url: string | null
-          google_place_id: string | null
           hours: NonNullable<Json>
           id: string
           instagram: string | null
@@ -240,7 +238,6 @@ export type Database = {
           specialties: string[]
           state: string | null
           status: Database["public"]["Enums"]["workshop_status"]
-          site_theme: Json | null
           street: string | null
           tagline: string | null
           template: Database["public"]["Enums"]["site_template"]
@@ -256,8 +253,6 @@ export type Database = {
           differentials?: string[]
           email?: string | null
           facebook?: string | null
-          google_maps_url?: string | null
-          google_place_id?: string | null
           hours?: NonNullable<Json>
           id?: string
           instagram?: string | null
@@ -275,7 +270,6 @@ export type Database = {
           specialties?: string[]
           state?: string | null
           status?: Database["public"]["Enums"]["workshop_status"]
-          site_theme?: Json | null
           street?: string | null
           tagline?: string | null
           template?: Database["public"]["Enums"]["site_template"]
@@ -283,8 +277,6 @@ export type Database = {
           whatsapp?: string | null
         }
         Update: {
-          google_maps_url?: string | null
-          google_place_id?: string | null
           city?: string | null
           cover_url?: string | null
           created_at?: string
@@ -309,7 +301,6 @@ export type Database = {
           specialties?: string[]
           state?: string | null
           status?: Database["public"]["Enums"]["workshop_status"]
-          site_theme?: Json | null
           street?: string | null
           tagline?: string | null
           template?: Database["public"]["Enums"]["site_template"]
