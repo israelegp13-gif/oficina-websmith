@@ -283,6 +283,8 @@ export type Database = {
           whatsapp?: string | null
         }
         Update: {
+          google_maps_url?: string | null
+          google_place_id?: string | null
           city?: string | null
           cover_url?: string | null
           created_at?: string
