@@ -35,7 +35,7 @@ export const getWorkshopGooglePlaceDetails = createServerFn({ method: "POST" })
     }
   });
 
-export const getPublicGooglePlaceDetails = createServerFn({ method: "GET" })
+export const getPublicGooglePlaceDetails = createServerFn({ method: "POST" })
   .validator((data) => z.object({ slug: slugSchema }).parse(data))
   .handler(async ({ data }) => {
     const { publicClient } = await import("@/lib/public-site.server");
