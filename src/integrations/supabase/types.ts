@@ -221,6 +221,8 @@ export type Database = {
           differentials: string[]
           email: string | null
           facebook: string | null
+          google_maps_url: string | null
+          google_place_id: string | null
           hours: NonNullable<Json>
           id: string
           instagram: string | null
@@ -254,6 +256,8 @@ export type Database = {
           differentials?: string[]
           email?: string | null
           facebook?: string | null
+          google_maps_url?: string | null
+          google_place_id?: string | null
           hours?: NonNullable<Json>
           id?: string
           instagram?: string | null
