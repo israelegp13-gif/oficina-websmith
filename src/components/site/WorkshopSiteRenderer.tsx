@@ -16,9 +16,14 @@ import {
   Wrench,
   X,
   Zap,
+  Star,
+  ExternalLink,
   type LucideIcon,
 } from "lucide-react";
 import { LeadForm } from "@/components/site/LeadForm";
+import { useServerFn } from "@tanstack/react-start";
+import { getPublicGooglePlaceDetails, getWorkshopGooglePlaceDetails } from "@/lib/google-maps.functions";
+import type { GooglePlaceDetails, GooglePlaceReview } from "@/lib/google-maps";
 import { formatAddress, hoursSummary, whatsappLink } from "@/lib/site";
 import { resolveSiteTheme } from "@/lib/site-theme";
 import type { SiteData, SiteService } from "@/lib/site-data";
@@ -488,6 +493,204 @@ function PreventiveBanner({
   );
 }
 
+function GoogleMapsSection({ site, mode }: { site: SiteData; mode: "live" | "preview" }) {
+  const loadPublicDetails = useServerFn(getPublicGooglePlaceDetails);
+  const loadPreviewDetails = useServerFn(getWorkshopGooglePlaceDetails);
+  const [place, setPlace] = useState<GooglePlaceDetails | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!site.google_place_id) return;
+    let active = true;
+    let requested = false;
+
+    const load = async () => {
+      if (requested) return;
+      requested = true;
+      setLoading(true);
+      setError("");
+      try {
+        const result =
+          mode === "live"
+            ? await loadPublicDetails({ data: { slug: site.slug } })
+            : await loadPreviewDetails({ data: { placeId: site.google_place_id! } });
+        if (!active) return;
+        if (result.ok) setPlace(result.place);
+        else setError(result.error);
+      } catch {
+        if (active) setError("Não foi possível carregar as avaliações do Google Maps agora.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    const target = sectionRef.current;
+    if (!target || typeof IntersectionObserver === "undefined") {
+      void load();
+      return () => {
+        active = false;
+      };
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          void load();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "240px 0px", threshold: 0.01 },
+    );
+    observer.observe(target);
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
+  }, [site.google_place_id, site.slug, mode, loadPublicDetails, loadPreviewDetails]);
+
+  if (!site.google_place_id) return null;
+  const mapsUrl = place?.googleMapsUrl ?? site.google_maps_url ?? undefined;
+  const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(`place_id:${site.google_place_id}`)}&output=embed`;
+
+  return (
+    <section
+      ref={sectionRef}
+      className="border-t border-white/10 px-5 py-14 sm:px-8 lg:py-20"
+      data-scroll-reveal
+    >
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <SectionHeading
+            eyebrow="Onde estamos"
+            title="Encontre nossa oficina."
+            copy="Veja nossa localização e confira as experiências compartilhadas por clientes no Google Maps."
+          />
+          {mapsUrl && (
+            <a
+              href={mapsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 px-4 text-xs font-semibold transition hover:border-[var(--site-accent)] hover:text-white"
+            >
+              Abrir no Google Maps <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          )}
+        </div>
+        <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="min-h-[280px] overflow-hidden rounded-2xl border border-white/10 bg-[var(--site-surface)]">
+            <iframe
+              title={`Localização de ${site.name} no Google Maps`}
+              src={mapEmbedUrl}
+              width="100%"
+              height="100%"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="min-h-[280px] w-full border-0"
+              allowFullScreen
+            />
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-[var(--site-surface)]/65 p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold text-[var(--site-accent)]">AVALIAÇÕES DE CLIENTES</p>
+                <h3 className="mt-1 text-lg font-bold">O que dizem sobre nós</h3>
+              </div>
+              <span className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium" translate="no">
+                Google Maps
+              </span>
+            </div>
+            {loading && (
+              <p role="status" className="mt-5 text-sm text-[var(--site-muted)]">
+                Carregando avaliações atualizadas...
+              </p>
+            )}
+            {error && (
+              <p role="status" className="mt-5 text-sm text-[var(--site-muted)]">
+                {error} {mapsUrl && <a href={mapsUrl} target="_blank" rel="noreferrer" className="underline">Ver no Google Maps.</a>}
+              </p>
+            )}
+            {place && (
+              <>
+                <div className="mt-5 flex flex-wrap items-center gap-3 border-b border-white/10 pb-5">
+                  {place.rating !== null && (
+                    <span className="text-3xl font-black tabular-nums">{place.rating.toFixed(1).replace(".", ",")}</span>
+                  )}
+                  <span>
+                    <span className="flex items-center gap-0.5 text-amber-400" aria-label={`Nota ${place.rating ?? "não disponível"} de 5`}>
+                      {Array.from({ length: 5 }, (_, index) => (
+                        <Star key={index} className={`h-4 w-4 ${place.rating !== null && index < Math.round(place.rating) ? "fill-current" : ""}`} />
+                      ))}
+                    </span>
+                    <span className="mt-1 block text-xs text-[var(--site-muted)]">
+                      {place.reviewCount.toLocaleString("pt-BR")} avaliações no Google
+                    </span>
+                  </span>
+                </div>
+                {place.reviews.length > 0 ? (
+                  <div className="mt-4 space-y-4">
+                    {place.reviews.map((review, index) => (
+                      <GoogleReviewCard key={`${review.authorName}-${index}`} review={review} fallbackUrl={mapsUrl} />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-4 text-sm text-[var(--site-muted)]">Ainda não há avaliações públicas disponíveis para exibir.</p>
+                )}
+                <p className="mt-5 border-t border-white/10 pt-4 text-[11px] leading-5 text-[var(--site-muted)]">
+                  Avaliações exibidas por relevância, conforme fornecidas pelo Google Maps. O Google verifica e remove conteúdo falso quando identificado, mas não verifica individualmente todas as avaliações.
+                </p>
+              </>
+            )}
+            {!loading && !error && !place && (
+              <p className="mt-5 text-sm text-[var(--site-muted)]">As avaliações serão carregadas quando esta seção aparecer na tela.</p>
+            )}
+            <p className="mt-4 text-xs font-normal text-[#9CA3AF]" translate="no">Google Maps</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function GoogleReviewCard({ review, fallbackUrl }: { review: GooglePlaceReview; fallbackUrl?: string }) {
+  const sourceUrl = review.googleMapsUrl ?? fallbackUrl;
+  return (
+    <article className="border-b border-white/10 pb-4 last:border-b-0 last:pb-0">
+      <div className="flex items-start gap-3">
+        {review.authorPhotoUrl ? (
+          <img src={review.authorPhotoUrl} alt="" loading="lazy" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+        ) : (
+          <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-sm font-bold">
+            {review.authorName.slice(0, 1).toUpperCase()}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {review.authorProfileUrl ? (
+              <a href={review.authorProfileUrl} target="_blank" rel="noreferrer" className="text-sm font-semibold hover:underline">{review.authorName}</a>
+            ) : (
+              <span className="text-sm font-semibold">{review.authorName}</span>
+            )}
+            {review.relativeDate && <span className="text-[11px] text-[var(--site-muted)]">{review.relativeDate}</span>}
+          </div>
+          <span className="mt-1 flex items-center gap-0.5 text-amber-400" aria-label={`Avaliação de ${review.rating} de 5`}>
+            {Array.from({ length: 5 }, (_, index) => (
+              <Star key={index} className={`h-3 w-3 ${index < review.rating ? "fill-current" : ""}`} />
+            ))}
+          </span>
+        </div>
+      </div>
+      {review.text && <p className="mt-3 text-sm leading-6 text-[var(--site-muted)]">{review.text}</p>}
+      {sourceUrl && (
+        <a href={sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--site-accent)] hover:underline">
+          Ver avaliação no Google Maps <ExternalLink className="h-3 w-3" />
+        </a>
+      )}
+    </article>
+  );
+}
+
 function ContactSection({
   site,
   mode,
@@ -788,6 +991,7 @@ export function WorkshopSiteRenderer({ site, mode, onWhatsAppClick }: Props) {
           </section>
         )}
 
+        <GoogleMapsSection site={site} mode={mode} />
         <ContactSection site={site} mode={mode} onWhatsAppClick={onWhatsAppClick} />
       </main>
 
