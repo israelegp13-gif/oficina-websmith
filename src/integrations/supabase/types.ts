@@ -221,6 +221,8 @@ export type Database = {
           differentials: string[]
           email: string | null
           facebook: string | null
+          google_maps_url: string | null
+          google_place_id: string | null
           hours: NonNullable<Json>
           id: string
           instagram: string | null
@@ -234,6 +236,7 @@ export type Database = {
           published_at: string | null
           seo_description: string | null
           seo_title: string | null
+          site_theme: Json | null
           slug: string
           specialties: string[]
           state: string | null
@@ -253,6 +256,8 @@ export type Database = {
           differentials?: string[]
           email?: string | null
           facebook?: string | null
+          google_maps_url?: string | null
+          google_place_id?: string | null
           hours?: NonNullable<Json>
           id?: string
           instagram?: string | null
@@ -266,6 +271,7 @@ export type Database = {
           published_at?: string | null
           seo_description?: string | null
           seo_title?: string | null
+          site_theme?: Json | null
           slug: string
           specialties?: string[]
           state?: string | null
@@ -284,6 +290,8 @@ export type Database = {
           differentials?: string[]
           email?: string | null
           facebook?: string | null
+          google_maps_url?: string | null
+          google_place_id?: string | null
           hours?: NonNullable<Json>
           id?: string
           instagram?: string | null
@@ -297,6 +305,7 @@ export type Database = {
           published_at?: string | null
           seo_description?: string | null
           seo_title?: string | null
+          site_theme?: Json | null
           slug?: string
           specialties?: string[]
           state?: string | null

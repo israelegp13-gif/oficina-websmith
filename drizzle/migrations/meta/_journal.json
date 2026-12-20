@@ -29,6 +29,13 @@
       "when": 1797787020000,
       "tag": "0003_workshop_google_maps",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797792887337,
+      "tag": "0004_apply_pending_workshop_google_maps",
+      "breakpoints": true
     }
   ]
 }
