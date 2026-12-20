@@ -179,9 +179,12 @@ function SiteHeader({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState("#inicio");
+  const navItems = site.google_place_id
+    ? [...NAV_ITEMS.slice(0, 3), { href: "#localizacao", label: "Localização" }, ...NAV_ITEMS.slice(3)]
+    : NAV_ITEMS;
 
   useEffect(() => {
-    const sections = NAV_ITEMS.map(({ href }) => document.querySelector(href)).filter(
+    const sections = navItems.map(({ href }) => document.querySelector(href)).filter(
       (section): section is Element => section !== null,
     );
     if (!("IntersectionObserver" in window) || sections.length === 0) return;
@@ -196,7 +199,7 @@ function SiteHeader({
     );
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, []);
+  }, [site.google_place_id]);
 
   const linkClass = (href: string) =>
     `relative py-2 text-sm font-semibold transition-colors duration-150 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-[var(--site-accent)] after:transition-transform after:duration-200 ${active === href ? "text-white after:scale-x-100" : "text-white/65 after:scale-x-0 hover:text-white"}`;
@@ -230,7 +233,7 @@ function SiteHeader({
           <span className="truncate text-base font-extrabold tracking-tight">{site.name}</span>
         </a>
         <nav aria-label="Navegação principal" className="hidden items-center gap-7 lg:flex">
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}
@@ -556,8 +559,9 @@ function GoogleMapsSection({ site, mode }: { site: SiteData; mode: "live" | "pre
 
   return (
     <section
+      id="localizacao"
       ref={sectionRef}
-      className="border-t border-white/10 px-5 py-14 sm:px-8 lg:py-20"
+      className="scroll-mt-24 border-t border-white/10 px-5 py-14 sm:px-8 lg:py-20"
       data-scroll-reveal
     >
       <div className="mx-auto max-w-7xl">
