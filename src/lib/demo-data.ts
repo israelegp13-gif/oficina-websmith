@@ -16,6 +16,8 @@ export function demoSite(template: TemplateId): SiteData {
     email: "contato@exemplo.com.br",
     instagram: null,
     facebook: null,
+    google_maps_url: null,
+    google_place_id: null,
     street: "Rua Exemplo, 100",
     neighborhood: "Centro",
     city: "Campinas",
