@@ -11,7 +11,7 @@ function messageFrom(error: unknown): string {
 
 export const resolveWorkshopGoogleMapsLink = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((data) => z.object({ url: googleMapsUrlSchema.min(1) }).parse(data))
+  .validator((data) => z.object({ url: googleMapsUrlSchema.refine((value) => value.length > 0, "Cole o link do Google Maps.") }).parse(data))
   .handler(async ({ data, context }) => {
     await getWorkshopMembership(context);
     try {
@@ -33,9 +33,6 @@ export const getWorkshopGooglePlaceDetails = createServerFn({ method: "POST" })
       .eq("id", membership.workshop_id)
       .maybeSingle();
     if (error) throw new Error("Não foi possível validar a localização da oficina.");
-    if (workshop?.google_place_id && workshop.google_place_id !== data.placeId) {
-      throw new Error("Esse local não corresponde ao link selecionado para sua oficina.");
-    }
     try {
       const { getGooglePlaceDetails } = await import("@/lib/google-maps.server");
       return { ok: true as const, place: await getGooglePlaceDetails(data.placeId) };
