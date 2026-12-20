@@ -144,13 +144,14 @@ async function searchPlaces(query: string): Promise<GooglePlaceCandidate[]> {
       maxResultCount: 5,
     }),
   });
-  return (result.places ?? [])
-    .filter((place): place is Required<Pick<typeof place, "id">> & typeof place => Boolean(place.id))
-    .map((place) => ({
+  return (result.places ?? []).flatMap((place) => {
+    if (!place.id) return [];
+    return [{
       id: place.id,
       name: place.displayName?.text ?? "Estabelecimento",
       address: place.formattedAddress ?? "",
-    }));
+    }];
+  });
 }
 
 export async function resolveGoogleMapsLink(value: string): Promise<{
