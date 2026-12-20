@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   CalendarCheck,
@@ -179,9 +179,13 @@ function SiteHeader({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState("#inicio");
-  const navItems = site.google_place_id
-    ? [...NAV_ITEMS.slice(0, 3), { href: "#localizacao", label: "Localização" }, ...NAV_ITEMS.slice(3)]
-    : NAV_ITEMS;
+  const navItems = useMemo(
+    () =>
+      site.google_place_id
+        ? [...NAV_ITEMS.slice(0, 3), { href: "#localizacao", label: "Localização" }, ...NAV_ITEMS.slice(3)]
+        : NAV_ITEMS,
+    [site.google_place_id],
+  );
 
   useEffect(() => {
     const sections = navItems.map(({ href }) => document.querySelector(href)).filter(
@@ -199,7 +203,7 @@ function SiteHeader({
     );
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, [site.google_place_id]);
+  }, [navItems]);
 
   const linkClass = (href: string) =>
     `relative py-2 text-sm font-semibold transition-colors duration-150 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-[var(--site-accent)] after:transition-transform after:duration-200 ${active === href ? "text-white after:scale-x-100" : "text-white/65 after:scale-x-0 hover:text-white"}`;
