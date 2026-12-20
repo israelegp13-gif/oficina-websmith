@@ -622,12 +622,6 @@ function GoogleMapsSection({ site, mode }: { site: SiteData; mode: "live" | "pre
                 </p>
                 <h3 className="mt-1 text-lg font-bold">O que dizem sobre nós</h3>
               </div>
-              <span
-                className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium"
-                translate="no"
-              >
-                Google Maps
-              </span>
             </div>
             {loading && (
               <p role="status" className="mt-5 text-sm text-[var(--site-muted)]">
@@ -696,7 +690,10 @@ function GoogleMapsSection({ site, mode }: { site: SiteData; mode: "live" | "pre
                 As avaliações serão carregadas quando esta seção aparecer na tela.
               </p>
             )}
-            <p className="mt-4 text-xs font-normal text-[#9CA3AF]" translate="no">
+            <p
+              className="mt-4 whitespace-nowrap border-t border-white/10 pt-3 font-sans text-xs font-normal text-white"
+              translate="no"
+            >
               Google Maps
             </p>
           </div>
@@ -765,6 +762,11 @@ function GoogleReviewCard({
       </div>
       {review.text && (
         <p className="mt-3 text-sm leading-6 text-[var(--site-muted)]">{review.text}</p>
+      )}
+      {review.isTranslated && (
+        <p className="mt-1 text-[11px] text-[var(--site-muted)]">
+          Traduzida pelo Google. Consulte o original no Google Maps.
+        </p>
       )}
       {sourceUrl && (
         <a
