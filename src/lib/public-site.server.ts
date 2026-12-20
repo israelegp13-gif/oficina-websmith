@@ -30,6 +30,16 @@ type EventInput = { slug: string; type: "visit" | "whatsapp_click" };
 const publicWorkshopColumns =
   "id,slug,name,tagline,description,phone,whatsapp,email,instagram,facebook,google_maps_url,google_place_id,street,neighborhood,city,state,postal_code,hours,specialties,differentials,logo_url,cover_url,template,site_theme,seo_title,seo_description";
 const publicWorkshopColumnsWithoutTheme = publicWorkshopColumns.replace(",site_theme", "");
+const publicWorkshopColumnsWithoutGoogleMaps = publicWorkshopColumns.replace(",google_maps_url,google_place_id", "");
+
+function isMissingGoogleMapsColumns(error: { code?: string; message?: string } | null) {
+  return Boolean(
+    error &&
+      (error.code === "42703" ||
+        error.message?.toLowerCase().includes("google_maps_url") ||
+        error.message?.toLowerCase().includes("google_place_id")),
+  );
+}
 
 function isMissingSiteThemeColumn(error: { code?: string; message?: string } | null) {
   return Boolean(
@@ -55,11 +65,22 @@ export async function readPublicSite(
     .eq("status", "published")
     .maybeSingle();
 
-  if (isMissingSiteThemeColumn(workshopResult.error)) {
-    // Keep the public site available before the versioned theme migration is applied.
+  if (isMissingGoogleMapsColumns(workshopResult.error)) {
     workshopResult = (await sb
       .from("workshops")
-      .select(publicWorkshopColumnsWithoutTheme)
+      .select(publicWorkshopColumnsWithoutGoogleMaps)
+      .eq("slug", slug)
+      .eq("status", "published")
+      .maybeSingle()) as typeof workshopResult;
+  }
+  if (isMissingSiteThemeColumn(workshopResult.error)) {
+    // Keep the public site available before optional theme or Maps migrations are applied.
+    const columns = isMissingGoogleMapsColumns(workshopResult.error)
+      ? publicWorkshopColumnsWithoutGoogleMaps.replace(",site_theme", "")
+      : publicWorkshopColumnsWithoutTheme;
+    workshopResult = (await sb
+      .from("workshops")
+      .select(columns)
       .eq("slug", slug)
       .eq("status", "published")
       .maybeSingle()) as typeof workshopResult;
@@ -123,8 +144,8 @@ export async function readPublicSite(
       email: workshop.email,
       instagram: workshop.instagram,
       facebook: workshop.facebook,
-      google_maps_url: workshop.google_maps_url,
-      google_place_id: workshop.google_place_id,
+      google_maps_url: workshop.google_maps_url ?? null,
+      google_place_id: workshop.google_place_id ?? null,
       street: workshop.street,
       neighborhood: workshop.neighborhood,
       city: workshop.city,
