@@ -157,7 +157,9 @@ function WorkshopOnboarding() {
         });
         if (w.google_place_id) {
           void loadMapsDetails({ data: { placeId: w.google_place_id } }).then((placeResult) => {
-            if (active && placeResult.ok) setMapsPreview(placeResult.place);
+            if (!active) return;
+            if (placeResult.ok) setMapsPreview(placeResult.place);
+            else setMapsError(placeResult.error);
           }).catch(() => undefined);
         }
         setServices(result.services as Service[]);
@@ -172,7 +174,7 @@ function WorkshopOnboarding() {
     return () => {
       active = false;
     };
-  }, [loadSetup, navigate]);
+  }, [loadSetup, loadMapsDetails, navigate]);
 
   function update<K extends keyof Setup>(key: K, value: Setup[K]) {
     setSetup((current) => ({ ...current, [key]: value }));
