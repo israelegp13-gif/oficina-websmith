@@ -27,12 +27,6 @@ export const getWorkshopGooglePlaceDetails = createServerFn({ method: "POST" })
   .validator((data) => z.object({ placeId: googlePlaceIdSchema }).parse(data))
   .handler(async ({ data, context }) => {
     const membership = await getWorkshopMembership(context);
-    const { data: workshop, error } = await context.supabase
-      .from("workshops")
-      .select("google_place_id")
-      .eq("id", membership.workshop_id)
-      .maybeSingle();
-    if (error) throw new Error("Não foi possível validar a localização da oficina.");
     try {
       const { getGooglePlaceDetails } = await import("@/lib/google-maps.server");
       return { ok: true as const, place: await getGooglePlaceDetails(data.placeId) };
