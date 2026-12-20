@@ -711,7 +711,7 @@ function GoogleReviewCard({
   fallbackUrl,
 }: {
   review: GooglePlaceReview;
-  fallbackUrl?: string;
+  fallbackUrl?: string | undefined;
 }) {
   const sourceUrl = review.googleMapsUrl ?? fallbackUrl;
   return (
