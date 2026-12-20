@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as OficinaSlugRouteImport } from './routes/oficina.$slug'
 import { Route as CadastroRouteImport } from './routes/cadastro'
 import { Route as ConfigurarOficinaRouteImport } from './routes/configurar-oficina'
 import { Route as EntrarRouteImport } from './routes/entrar'
@@ -18,16 +17,12 @@ import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PreviaOficinaRouteImport } from './routes/previa-oficina'
 import { Route as RecuperarSenhaRouteImport } from './routes/recuperar-senha'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
+import { Route as OficinaSlugRouteImport } from './routes/oficina.$slug'
 import { Route as ApiPublicMediaSplatRouteImport } from './routes/api/public/media/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OficinaSlugRoute = OficinaSlugRouteImport.update({
-  id: '/oficina/$slug',
-  path: '/oficina/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CadastroRoute = CadastroRouteImport.update({
@@ -65,6 +60,11 @@ const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
   path: '/redefinir-senha',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OficinaSlugRoute = OficinaSlugRouteImport.update({
+  id: '/oficina/$slug',
+  path: '/oficina/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMediaSplatRoute = ApiPublicMediaSplatRouteImport.update({
   id: '/api/public/media/$',
   path: '/api/public/media/$',
@@ -73,7 +73,6 @@ const ApiPublicMediaSplatRoute = ApiPublicMediaSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/oficina/$slug': typeof OficinaSlugRoute
   '/cadastro': typeof CadastroRoute
   '/configurar-oficina': typeof ConfigurarOficinaRoute
   '/entrar': typeof EntrarRoute
@@ -81,11 +80,11 @@ export interface FileRoutesByFullPath {
   '/previa-oficina': typeof PreviaOficinaRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/oficina/$slug': typeof OficinaSlugRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/oficina/$slug': typeof OficinaSlugRoute
   '/cadastro': typeof CadastroRoute
   '/configurar-oficina': typeof ConfigurarOficinaRoute
   '/entrar': typeof EntrarRoute
@@ -93,12 +92,12 @@ export interface FileRoutesByTo {
   '/previa-oficina': typeof PreviaOficinaRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/oficina/$slug': typeof OficinaSlugRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/oficina/$slug': typeof OficinaSlugRoute
   '/cadastro': typeof CadastroRoute
   '/configurar-oficina': typeof ConfigurarOficinaRoute
   '/entrar': typeof EntrarRoute
@@ -106,13 +105,13 @@ export interface FileRoutesById {
   '/previa-oficina': typeof PreviaOficinaRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/oficina/$slug': typeof OficinaSlugRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/oficina/$slug'
     | '/cadastro'
     | '/configurar-oficina'
     | '/entrar'
@@ -120,11 +119,11 @@ export interface FileRouteTypes {
     | '/previa-oficina'
     | '/recuperar-senha'
     | '/redefinir-senha'
+    | '/oficina/$slug'
     | '/api/public/media/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/oficina/$slug'
     | '/cadastro'
     | '/configurar-oficina'
     | '/entrar'
@@ -132,11 +131,11 @@ export interface FileRouteTypes {
     | '/previa-oficina'
     | '/recuperar-senha'
     | '/redefinir-senha'
+    | '/oficina/$slug'
     | '/api/public/media/$'
   id:
     | '__root__'
     | '/'
-    | '/oficina/$slug'
     | '/cadastro'
     | '/configurar-oficina'
     | '/entrar'
@@ -144,12 +143,12 @@ export interface FileRouteTypes {
     | '/previa-oficina'
     | '/recuperar-senha'
     | '/redefinir-senha'
+    | '/oficina/$slug'
     | '/api/public/media/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  OficinaSlugRoute: typeof OficinaSlugRoute
   CadastroRoute: typeof CadastroRoute
   ConfigurarOficinaRoute: typeof ConfigurarOficinaRoute
   EntrarRoute: typeof EntrarRoute
@@ -157,6 +156,7 @@ export interface RootRouteChildren {
   PreviaOficinaRoute: typeof PreviaOficinaRoute
   RecuperarSenhaRoute: typeof RecuperarSenhaRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
+  OficinaSlugRoute: typeof OficinaSlugRoute
   ApiPublicMediaSplatRoute: typeof ApiPublicMediaSplatRoute
 }
 
@@ -167,13 +167,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/oficina/$slug': {
-      id: '/oficina/$slug'
-      path: '/oficina/$slug'
-      fullPath: '/oficina/$slug'
-      preLoaderRoute: typeof OficinaSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cadastro': {
@@ -225,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RedefinirSenhaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/oficina/$slug': {
+      id: '/oficina/$slug'
+      path: '/oficina/$slug'
+      fullPath: '/oficina/$slug'
+      preLoaderRoute: typeof OficinaSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/media/$': {
       id: '/api/public/media/$'
       path: '/api/public/media/$'
@@ -237,7 +237,6 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  OficinaSlugRoute: OficinaSlugRoute,
   CadastroRoute: CadastroRoute,
   ConfigurarOficinaRoute: ConfigurarOficinaRoute,
   EntrarRoute: EntrarRoute,
@@ -245,6 +244,7 @@ const rootRouteChildren: RootRouteChildren = {
   PreviaOficinaRoute: PreviaOficinaRoute,
   RecuperarSenhaRoute: RecuperarSenhaRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
+  OficinaSlugRoute: OficinaSlugRoute,
   ApiPublicMediaSplatRoute: ApiPublicMediaSplatRoute,
 }
 export const routeTree = rootRouteImport
