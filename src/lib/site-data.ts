@@ -19,6 +19,8 @@ export type SiteData = {
   email: string | null;
   instagram: string | null;
   facebook: string | null;
+  google_maps_url: string | null;
+  google_place_id: string | null;
   street: string | null;
   neighborhood: string | null;
   city: string | null;
