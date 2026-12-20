@@ -580,6 +580,12 @@ function GoogleMapsSection({ site, mode }: { site: SiteData; mode: "live" | "pre
         </div>
         <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="min-h-[280px] overflow-hidden rounded-2xl border border-white/10 bg-[var(--site-surface)]">
+            {place && (
+              <div className="border-b border-white/10 p-4">
+                <p className="text-sm font-bold">{place.name}</p>
+                {place.address && <p className="mt-1 text-xs leading-5 text-[var(--site-muted)]">{place.address}</p>}
+              </div>
+            )}
             <iframe
               title={`Localização de ${site.name} no Google Maps`}
               src={mapEmbedUrl}
