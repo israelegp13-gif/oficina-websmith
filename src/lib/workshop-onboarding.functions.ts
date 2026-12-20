@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { siteThemeSchema } from "@/lib/site-theme";
+import { googleMapsUrlSchema, googlePlaceIdSchema } from "@/lib/google-maps";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   addressSchema,
@@ -17,6 +18,8 @@ const setupSchema = workshopInfoSchema.extend(addressSchema.shape).extend({
   specialties: z.array(z.string().trim().min(1).max(60)).max(20),
   differentials: z.array(z.string().trim().min(1).max(100)).max(10),
   template: z.enum(["essencial", "profissional", "premium"]),
+  google_maps_url: googleMapsUrlSchema,
+  google_place_id: z.string().trim().refine((value) => value === "" || googlePlaceIdSchema.safeParse(value).success, "Identificador do Google Maps inválido."),
   onboarding_step: z.number().int().min(1).max(4),
 });
 
@@ -47,7 +50,7 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
       context.supabase
         .from("workshops")
         .select(
-          "id, name, slug, tagline, description, phone, whatsapp, email, instagram, facebook, street, neighborhood, city, state, postal_code, hours, specialties, differentials, template, logo_url, cover_url, onboarding_step, onboarding_done",
+          "id, name, slug, tagline, description, phone, whatsapp, email, instagram, facebook, street, neighborhood, city, state, postal_code, hours, specialties, differentials, template, logo_url, cover_url, google_maps_url, google_place_id, onboarding_step, onboarding_done",
         )
         .eq("id", membership.workshop_id)
         .maybeSingle(),
@@ -121,6 +124,8 @@ export const saveWorkshopSetup = createServerFn({ method: "POST" })
       .from("workshops")
       .update({
         ...profile,
+        google_maps_url: profile.google_maps_url || null,
+        google_place_id: profile.google_place_id || null,
         onboarding_step,
       })
       .eq("id", membership.workshop_id);
