@@ -49,14 +49,13 @@ async function expandGoogleMapsUrl(value: string): Promise<string> {
 
 async function googleRequest<T>(url: string, init: RequestInit): Promise<T> {
   const key = apiKey();
+  const headers = new Headers(init.headers);
+  headers.set("Content-Type", "application/json");
+  headers.set("X-Goog-Api-Key", key);
   const response = await fetch(url, {
     ...init,
     cache: "no-store",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Goog-Api-Key": key,
-      ...(init.headers ?? {}),
-    },
+    headers,
     signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) {
@@ -119,7 +118,6 @@ export async function getGooglePlaceDetails(placeId: string): Promise<GooglePlac
     headers: {
       "X-Goog-FieldMask":
         "id,displayName,formattedAddress,rating,userRatingCount,googleMapsUri,reviews",
-      "X-Goog-Request-Reason": "WebSmith workshop location and review display",
     },
   });
   return mapDetails(place);
