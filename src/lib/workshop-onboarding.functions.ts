@@ -50,7 +50,7 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const membership = await getMembership(context);
-    const [workshopResult, themeResult, servicesResult, mediaResult] = await Promise.all([
+    let [workshopResult, themeResult, servicesResult, mediaResult] = await Promise.all([
       context.supabase
         .from("workshops")
         .select(
@@ -74,6 +74,26 @@ export const getWorkshopSetup = createServerFn({ method: "GET" })
         .eq("workshop_id", membership.workshop_id)
         .order("created_at", { ascending: false }),
     ]);
+
+    const googleMapsColumnsMissing = Boolean(
+      workshopResult.error &&
+      (workshopResult.error.code === "42703" ||
+        workshopResult.error.message.toLowerCase().includes("google_maps_url") ||
+        workshopResult.error.message.toLowerCase().includes("google_place_id")),
+    );
+    if (googleMapsColumnsMissing) {
+      const { data, error } = await context.supabase
+        .from("workshops")
+        .select(
+          "id, name, slug, tagline, description, phone, whatsapp, email, instagram, facebook, street, neighborhood, city, state, postal_code, hours, specialties, differentials, template, logo_url, cover_url, onboarding_step, onboarding_done",
+        )
+        .eq("id", membership.workshop_id)
+        .maybeSingle();
+      workshopResult = {
+        data: data ? { ...data, google_maps_url: null, google_place_id: null } : null,
+        error,
+      } as typeof workshopResult;
+    }
 
     const themeColumnMissing = Boolean(
       themeResult.error &&
@@ -124,15 +144,28 @@ export const saveWorkshopSetup = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const membership = await getMembership(context);
     const { onboarding_step, ...profile } = data;
-    const { error } = await context.supabase
+    const updateValues = {
+      ...profile,
+      google_maps_url: profile.google_maps_url || null,
+      google_place_id: profile.google_place_id || null,
+      onboarding_step,
+    };
+    let { error } = await context.supabase
       .from("workshops")
-      .update({
-        ...profile,
-        google_maps_url: profile.google_maps_url || null,
-        google_place_id: profile.google_place_id || null,
-        onboarding_step,
-      })
+      .update(updateValues)
       .eq("id", membership.workshop_id);
+
+    if (error && (error.code === "42703" || error.message.includes("google_maps_url") || error.message.includes("google_place_id"))) {
+      if (profile.google_maps_url || profile.google_place_id) {
+        throw new Error("A estrutura do Google Maps ainda não foi ativada no banco de dados. Aplique a migration 0003_workshop_google_maps.sql e tente novamente.");
+      }
+      const { google_maps_url: _mapsUrl, google_place_id: _placeId, ...legacyProfile } = profile;
+      const retry = await context.supabase
+        .from("workshops")
+        .update({ ...legacyProfile, onboarding_step })
+        .eq("id", membership.workshop_id);
+      error = retry.error;
+    }
 
     if (error) {
       console.error("saveWorkshopSetup", error.message);
