@@ -265,7 +265,7 @@ function SiteHeader({
           className="border-t border-white/10 bg-[var(--site-primary)] px-5 py-4 lg:hidden"
         >
           <div className="mx-auto grid max-w-7xl gap-1">
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
