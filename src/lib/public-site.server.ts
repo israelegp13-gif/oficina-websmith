@@ -28,7 +28,7 @@ type LeadInput = z.infer<typeof leadSchema>;
 type EventInput = { slug: string; type: "visit" | "whatsapp_click" };
 
 const publicWorkshopColumns =
-  "id,slug,name,tagline,description,phone,whatsapp,email,instagram,facebook,street,neighborhood,city,state,postal_code,hours,specialties,differentials,logo_url,cover_url,template,site_theme,seo_title,seo_description";
+  "id,slug,name,tagline,description,phone,whatsapp,email,instagram,facebook,google_maps_url,google_place_id,street,neighborhood,city,state,postal_code,hours,specialties,differentials,logo_url,cover_url,template,site_theme,seo_title,seo_description";
 const publicWorkshopColumnsWithoutTheme = publicWorkshopColumns.replace(",site_theme", "");
 
 function isMissingSiteThemeColumn(error: { code?: string; message?: string } | null) {
@@ -123,6 +123,8 @@ export async function readPublicSite(
       email: workshop.email,
       instagram: workshop.instagram,
       facebook: workshop.facebook,
+      google_maps_url: workshop.google_maps_url,
+      google_place_id: workshop.google_place_id,
       street: workshop.street,
       neighborhood: workshop.neighborhood,
       city: workshop.city,
