@@ -32,7 +32,7 @@ export const getWorkshopGooglePlaceDetails = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data) => z.object({ placeId: googlePlaceIdSchema }).parse(data))
   .handler(async ({ data, context }) => {
-    const membership = await getWorkshopMembership(context);
+    await getWorkshopMembership(context);
     try {
       const { getGooglePlaceDetails } = await import("@/lib/google-maps.server");
       return { ok: true as const, place: await getGooglePlaceDetails(data.placeId) };
