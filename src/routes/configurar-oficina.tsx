@@ -155,6 +155,11 @@ function WorkshopOnboarding() {
           google_maps_url: toText(w.google_maps_url),
           google_place_id: toText(w.google_place_id),
         });
+        if (w.google_place_id) {
+          void loadMapsDetails({ data: { placeId: w.google_place_id } }).then((placeResult) => {
+            if (active && placeResult.ok) setMapsPreview(placeResult.place);
+          }).catch(() => undefined);
+        }
         setServices(result.services as Service[]);
         setMedia(result.media as WorkshopMediaAsset[]);
         setStep(Math.min(4, Math.max(1, w.onboarding_step ?? 1)));
