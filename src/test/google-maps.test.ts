@@ -30,9 +30,7 @@ describe("Google Maps link parsing", () => {
   it("extracts Place IDs embedded in shared Maps URLs", () => {
     const id = "ChIJN1t_tDeuEmsRUsoyG83frY4";
     expect(
-      extractGooglePlaceId(
-        `https://www.google.com/maps/place/Oficina/data=!4m2!3m1!1s${id}`,
-      ),
+      extractGooglePlaceId(`https://www.google.com/maps/place/Oficina/data=!4m2!3m1!1s${id}`),
     ).toBe(id);
   });
 

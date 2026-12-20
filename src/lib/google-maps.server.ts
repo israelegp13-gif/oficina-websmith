@@ -59,11 +59,19 @@ async function googleRequest<T>(url: string, init: RequestInit): Promise<T> {
     signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as { error?: { message?: string } } | null;
+    const body = (await response.json().catch(() => null)) as {
+      error?: { message?: string };
+    } | null;
     console.error("Google Places API", response.status, body?.error?.message ?? "request failed");
-    if (response.status === 404) throw new Error("Não encontramos esse estabelecimento no Google Maps.");
-    if (response.status === 429) throw new Error("O limite de consultas do Google Maps foi atingido. Tente novamente mais tarde.");
-    throw new Error("Não foi possível consultar o Google Maps agora. Verifique o link e tente novamente.");
+    if (response.status === 404)
+      throw new Error("Não encontramos esse estabelecimento no Google Maps.");
+    if (response.status === 429)
+      throw new Error(
+        "O limite de consultas do Google Maps foi atingido. Tente novamente mais tarde.",
+      );
+    throw new Error(
+      "Não foi possível consultar o Google Maps agora. Verifique o link e tente novamente.",
+    );
   }
   return (await response.json()) as T;
 }
@@ -113,13 +121,16 @@ function mapDetails(place: PlaceDetailsResponse): GooglePlaceDetails {
 
 export async function getGooglePlaceDetails(placeId: string): Promise<GooglePlaceDetails> {
   const id = googlePlaceIdSchema.parse(placeId);
-  const place = await googleRequest<PlaceDetailsResponse>(`${PLACES_API}/places/${encodeURIComponent(id)}`, {
-    method: "GET",
-    headers: {
-      "X-Goog-FieldMask":
-        "id,displayName,formattedAddress,rating,userRatingCount,googleMapsUri,reviews",
+  const place = await googleRequest<PlaceDetailsResponse>(
+    `${PLACES_API}/places/${encodeURIComponent(id)}`,
+    {
+      method: "GET",
+      headers: {
+        "X-Goog-FieldMask":
+          "id,displayName,formattedAddress,rating,userRatingCount,googleMapsUri,reviews",
+      },
     },
-  });
+  );
   return mapDetails(place);
 }
 
@@ -146,11 +157,13 @@ async function searchPlaces(query: string): Promise<GooglePlaceCandidate[]> {
   });
   return (result.places ?? []).flatMap((place) => {
     if (!place.id) return [];
-    return [{
-      id: place.id,
-      name: place.displayName?.text ?? "Estabelecimento",
-      address: place.formattedAddress ?? "",
-    }];
+    return [
+      {
+        id: place.id,
+        name: place.displayName?.text ?? "Estabelecimento",
+        address: place.formattedAddress ?? "",
+      },
+    ];
   });
 }
 
@@ -162,7 +175,10 @@ export async function resolveGoogleMapsLink(value: string): Promise<{
   const placeId = extractGooglePlaceId(expanded);
   if (placeId) {
     const details = await getGooglePlaceDetails(placeId);
-    return { candidates: [{ id: details.id, name: details.name, address: details.address }], details };
+    return {
+      candidates: [{ id: details.id, name: details.name, address: details.address }],
+      details,
+    };
   }
   const query = googleMapsSearchQuery(expanded);
   if (!query) {
@@ -172,7 +188,9 @@ export async function resolveGoogleMapsLink(value: string): Promise<{
   }
   const candidates = await searchPlaces(query);
   if (!candidates.length) {
-    throw new Error("Não encontramos uma oficina correspondente. Confira se o link aponta para o perfil correto.");
+    throw new Error(
+      "Não encontramos uma oficina correspondente. Confira se o link aponta para o perfil correto.",
+    );
   }
   return { candidates, details: null };
 }

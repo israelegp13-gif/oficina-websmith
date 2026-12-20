@@ -47,7 +47,9 @@ describe("Renderer compartilhado dos sites", () => {
       google_place_id: "ChIJN1t_tDeuEmsRUsoyG83frY4",
     };
     render(<WorkshopSiteRenderer site={site} mode="preview" />);
-    expect(screen.getByTitle("Localização de Centro Automotivo Braga no Google Maps")).toBeInTheDocument();
+    expect(
+      screen.getByTitle("Localização de Centro Automotivo Braga no Google Maps"),
+    ).toBeInTheDocument();
     expect(screen.getByText("Encontre nossa oficina.")).toBeInTheDocument();
     expect(screen.getByText("AVALIAÇÕES DE CLIENTES")).toBeInTheDocument();
   });

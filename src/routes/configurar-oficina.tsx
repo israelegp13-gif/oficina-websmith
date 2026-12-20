@@ -1,14 +1,28 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, ArrowRight, Check, Eye, ExternalLink, MapPin, Plus, Search, Star, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Eye,
+  ExternalLink,
+  MapPin,
+  Plus,
+  Search,
+  Star,
+  Trash2,
+} from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import {
   WorkshopMediaManager,
   type WorkshopMediaAsset,
 } from "@/components/site/WorkshopMediaManager";
 import { Button } from "@/components/ui/button";
-import { resolveWorkshopGoogleMapsLink, getWorkshopGooglePlaceDetails } from "@/lib/google-maps.functions";
+import {
+  resolveWorkshopGoogleMapsLink,
+  getWorkshopGooglePlaceDetails,
+} from "@/lib/google-maps.functions";
 import type { GooglePlaceCandidate, GooglePlaceDetails } from "@/lib/google-maps";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -156,11 +170,13 @@ function WorkshopOnboarding() {
           google_place_id: toText(w.google_place_id),
         });
         if (w.google_place_id) {
-          void loadMapsDetails({ data: { placeId: w.google_place_id } }).then((placeResult) => {
-            if (!active) return;
-            if (placeResult.ok) setMapsPreview(placeResult.place);
-            else setMapsError(placeResult.error);
-          }).catch(() => undefined);
+          void loadMapsDetails({ data: { placeId: w.google_place_id } })
+            .then((placeResult) => {
+              if (!active) return;
+              if (placeResult.ok) setMapsPreview(placeResult.place);
+              else setMapsError(placeResult.error);
+            })
+            .catch(() => undefined);
         }
         setServices(result.services as Service[]);
         setMedia(result.media as WorkshopMediaAsset[]);
@@ -204,7 +220,9 @@ function WorkshopOnboarding() {
         setMapsCandidates(result.candidates);
       }
     } catch (cause) {
-      setMapsError(cause instanceof Error ? cause.message : "Não foi possível consultar o Google Maps.");
+      setMapsError(
+        cause instanceof Error ? cause.message : "Não foi possível consultar o Google Maps.",
+      );
     } finally {
       setMapsLoading(false);
     }
@@ -223,7 +241,9 @@ function WorkshopOnboarding() {
       update("google_place_id", result.place.id);
       setMapsCandidates([]);
     } catch (cause) {
-      setMapsError(cause instanceof Error ? cause.message : "Não foi possível carregar os dados do local.");
+      setMapsError(
+        cause instanceof Error ? cause.message : "Não foi possível carregar os dados do local.",
+      );
     } finally {
       setMapsLoading(false);
     }
@@ -523,9 +543,12 @@ function WorkshopOnboarding() {
                     <MapPin className="h-5 w-5" />
                   </span>
                   <div className="min-w-0">
-                    <h3 className="text-sm font-semibold text-[#111820]">Conectar localização do Google Maps</h3>
+                    <h3 className="text-sm font-semibold text-[#111820]">
+                      Conectar localização do Google Maps
+                    </h3>
                     <p className="mt-1 text-xs leading-5 text-[#64748B]">
-                      Cole o link compartilhado do perfil da sua oficina. O WebSmith identifica o local e mostra a nota e as avaliações disponíveis.
+                      Cole o link compartilhado do perfil da sua oficina. O WebSmith identifica o
+                      local e mostra a nota e as avaliações disponíveis.
                     </p>
                   </div>
                 </div>
@@ -554,13 +577,18 @@ function WorkshopOnboarding() {
                   No Google Maps, abra o perfil da oficina, toque em Compartilhar e copie o link.
                 </p>
                 {mapsError && (
-                  <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                  <p
+                    role="alert"
+                    className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+                  >
                     {mapsError}
                   </p>
                 )}
                 {mapsCandidates.length > 0 && (
                   <div className="mt-4 space-y-2">
-                    <p className="text-xs font-semibold text-[#334155]">Confirme qual resultado é sua oficina:</p>
+                    <p className="text-xs font-semibold text-[#334155]">
+                      Confirme qual resultado é sua oficina:
+                    </p>
                     {mapsCandidates.map((candidate) => (
                       <button
                         key={candidate.id}
@@ -570,10 +598,16 @@ function WorkshopOnboarding() {
                         className="flex w-full items-start justify-between gap-3 rounded-lg border border-[#DCE5EC] bg-white p-3 text-left transition hover:border-[#FF6B35] disabled:opacity-60"
                       >
                         <span className="min-w-0">
-                          <span className="block text-sm font-semibold text-[#111820]">{candidate.name}</span>
-                          <span className="mt-1 block text-xs text-[#64748B]">{candidate.address}</span>
+                          <span className="block text-sm font-semibold text-[#111820]">
+                            {candidate.name}
+                          </span>
+                          <span className="mt-1 block text-xs text-[#64748B]">
+                            {candidate.address}
+                          </span>
                         </span>
-                        <span className="shrink-0 text-xs font-semibold text-[#E65322]">Selecionar</span>
+                        <span className="shrink-0 text-xs font-semibold text-[#E65322]">
+                          Selecionar
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -585,8 +619,12 @@ function WorkshopOnboarding() {
                         <p className="flex items-center gap-2 text-xs font-semibold text-emerald-700">
                           <Check className="h-4 w-4" /> Localização identificada
                         </p>
-                        <h4 className="mt-2 text-sm font-bold text-[#111820]">{mapsPreview.name}</h4>
-                        <p className="mt-1 text-xs leading-5 text-[#64748B]">{mapsPreview.address}</p>
+                        <h4 className="mt-2 text-sm font-bold text-[#111820]">
+                          {mapsPreview.name}
+                        </h4>
+                        <p className="mt-1 text-xs leading-5 text-[#64748B]">
+                          {mapsPreview.address}
+                        </p>
                       </div>
                       <MapPin className="h-5 w-5 shrink-0 text-emerald-600" />
                     </div>
@@ -601,12 +639,18 @@ function WorkshopOnboarding() {
                       <span className="text-emerald-700">Pronto para vincular ao site</span>
                     </div>
                     {mapsPreview.googleMapsUrl && (
-                      <a href={mapsPreview.googleMapsUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] hover:underline">
+                      <a
+                        href={mapsPreview.googleMapsUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] hover:underline"
+                      >
                         Conferir no Google Maps <ExternalLink className="h-3 w-3" />
                       </a>
                     )}
                     <p className="mt-3 text-[11px] leading-5 text-[#64748B]">
-                      O WebSmith salva apenas o link e o identificador do local. Nota e avaliações serão consultadas ao vivo e exibidas com os créditos do Google Maps.
+                      O WebSmith salva apenas o link e o identificador do local. Nota e avaliações
+                      serão consultadas ao vivo e exibidas com os créditos do Google Maps.
                     </p>
                   </div>
                 )}

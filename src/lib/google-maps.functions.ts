@@ -11,7 +11,13 @@ function messageFrom(error: unknown): string {
 
 export const resolveWorkshopGoogleMapsLink = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((data) => z.object({ url: googleMapsUrlSchema.refine((value) => value.length > 0, "Cole o link do Google Maps.") }).parse(data))
+  .validator((data) =>
+    z
+      .object({
+        url: googleMapsUrlSchema.refine((value) => value.length > 0, "Cole o link do Google Maps."),
+      })
+      .parse(data),
+  )
   .handler(async ({ data, context }) => {
     await getWorkshopMembership(context);
     try {

@@ -13,19 +13,32 @@ import {
   workshopInfoSchema,
 } from "@/lib/site";
 
-const setupSchema = workshopInfoSchema.extend(addressSchema.shape).extend({
-  hours: hoursSchema,
-  specialties: z.array(z.string().trim().min(1).max(60)).max(20),
-  differentials: z.array(z.string().trim().min(1).max(100)).max(10),
-  template: z.enum(["essencial", "profissional", "premium"]),
-  google_maps_url: googleMapsUrlSchema,
-  google_place_id: z.string().trim().refine((value) => value === "" || googlePlaceIdSchema.safeParse(value).success, "Identificador do Google Maps inválido."),
-  onboarding_step: z.number().int().min(1).max(4),
-}).superRefine((data, issue) => {
-  if (data.google_maps_url && !data.google_place_id) {
-    issue.addIssue({ code: "custom", path: ["google_maps_url"], message: "Busque e confirme o estabelecimento antes de salvar o link." });
-  }
-});
+const setupSchema = workshopInfoSchema
+  .extend(addressSchema.shape)
+  .extend({
+    hours: hoursSchema,
+    specialties: z.array(z.string().trim().min(1).max(60)).max(20),
+    differentials: z.array(z.string().trim().min(1).max(100)).max(10),
+    template: z.enum(["essencial", "profissional", "premium"]),
+    google_maps_url: googleMapsUrlSchema,
+    google_place_id: z
+      .string()
+      .trim()
+      .refine(
+        (value) => value === "" || googlePlaceIdSchema.safeParse(value).success,
+        "Identificador do Google Maps inválido.",
+      ),
+    onboarding_step: z.number().int().min(1).max(4),
+  })
+  .superRefine((data, issue) => {
+    if (data.google_maps_url && !data.google_place_id) {
+      issue.addIssue({
+        code: "custom",
+        path: ["google_maps_url"],
+        message: "Busque e confirme o estabelecimento antes de salvar o link.",
+      });
+    }
+  });
 
 const serviceInputSchema = serviceSchema.extend({
   id: z.string().uuid().optional(),
@@ -155,9 +168,16 @@ export const saveWorkshopSetup = createServerFn({ method: "POST" })
       .update(updateValues)
       .eq("id", membership.workshop_id);
 
-    if (error && (error.code === "42703" || error.message.includes("google_maps_url") || error.message.includes("google_place_id"))) {
+    if (
+      error &&
+      (error.code === "42703" ||
+        error.message.includes("google_maps_url") ||
+        error.message.includes("google_place_id"))
+    ) {
       if (profile.google_maps_url || profile.google_place_id) {
-        throw new Error("A estrutura do Google Maps ainda não foi ativada no banco de dados. Aplique a migration 0003_workshop_google_maps.sql e tente novamente.");
+        throw new Error(
+          "A estrutura do Google Maps ainda não foi ativada no banco de dados. Aplique a migration 0003_workshop_google_maps.sql e tente novamente.",
+        );
       }
       const { google_maps_url, google_place_id, ...legacyProfile } = profile;
       void google_maps_url;

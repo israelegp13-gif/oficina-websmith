@@ -33,9 +33,9 @@ const publicWorkshopColumns =
 function isMissingGoogleMapsColumns(error: { code?: string; message?: string } | null) {
   return Boolean(
     error &&
-      (error.code === "42703" ||
-        error.message?.toLowerCase().includes("google_maps_url") ||
-        error.message?.toLowerCase().includes("google_place_id")),
+    (error.code === "42703" ||
+      error.message?.toLowerCase().includes("google_maps_url") ||
+      error.message?.toLowerCase().includes("google_place_id")),
   );
 }
 
