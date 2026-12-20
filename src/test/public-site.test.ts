@@ -14,6 +14,8 @@ const workshop = {
   email: "contato@oficina.test",
   instagram: null,
   facebook: null,
+  google_maps_url: null,
+  google_place_id: null,
   street: "Rua A, 10",
   neighborhood: "Centro",
   city: "Campinas",
